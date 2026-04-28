@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Login — Null Fashions</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/main.css">
+  <style>
+    body { background: #000; }
+    .admin-login-page { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px; position:relative; overflow:hidden; }
+    .admin-login-bg {
+      position:absolute; inset:0;
+      background: radial-gradient(ellipse at 30% 50%, rgba(212,175,55,0.07) 0%, transparent 60%),
+                  radial-gradient(ellipse at 70% 30%, rgba(192,192,192,0.04) 0%, transparent 40%);
+    }
+    .admin-login-grid {
+      position:absolute;inset:0;
+      background-image: linear-gradient(rgba(212,175,55,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(212,175,55,0.03) 1px, transparent 1px);
+      background-size:50px 50px;
+    }
+    .admin-login-card { position:relative;z-index:1;width:100%;max-width:400px;background:rgba(10,10,10,0.9);border:1px solid rgba(212,175,55,0.2);border-radius:8px;padding:48px 40px;box-shadow:0 0 60px rgba(212,175,55,0.08);backdrop-filter:blur(20px); }
+    .det-badge { display:inline-flex;align-items:center;gap:6px;background:rgba(212,175,55,0.08);border:1px solid rgba(212,175,55,0.2);padding:5px 12px;border-radius:12px;font-size:10px;letter-spacing:0.2em;color:var(--gold);margin-bottom:20px; }
+  </style>
+</head>
+<body>
+  <div class="admin-login-page">
+    <div class="admin-login-bg"></div>
+    <div class="admin-login-grid"></div>
+    <div class="admin-login-card">
+      <div class="det-badge">◆ D.E.T ADMIN</div>
+      <div class="auth-logo" style="font-size:22px;text-align:left;margin-bottom:4px;">NULL FASHIONS</div>
+      <p style="font-size:11px;letter-spacing:0.3em;color:var(--text-dim);margin-bottom:36px;text-transform:uppercase;">Admin Control Panel</p>
+      <div class="form-group">
+        <label class="form-label">Admin Email</label>
+        <input type="email" id="admin-email" class="form-input" placeholder="admin@nullfashions.com" autocomplete="email">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" id="admin-pass" class="form-input" placeholder="••••••••" autocomplete="current-password">
+      </div>
+      <p id="admin-error" style="font-size:12px;color:#f87171;margin-bottom:12px;display:none;"></p>
+      <button class="btn-gold" style="width:100%;margin-top:4px;" id="admin-login-btn">Access Dashboard</button>
+      <div style="margin-top:24px;text-align:center;">
+        <a href="/index.html" style="font-size:12px;color:var(--text-dim);">← Back to Store</a>
+      </div>
+    </div>
+  </div>
+  <script type="module">
+    import { Theme } from '/js/utils.js';
+    import { loginUser, isAdmin, onAuthChange } from '/js/firebase-services.js';
+    Theme.set('dark');
+    onAuthChange(async (user) => {
+      if (user && await isAdmin(user.uid)) window.location.href = '/admin/dashboard.html';
+    });
+    async function doLogin() {
+      const email = document.getElementById('admin-email').value.trim();
+      const pass = document.getElementById('admin-pass').value;
+      const err = document.getElementById('admin-error');
+      const btn = document.getElementById('admin-login-btn');
+      err.style.display = 'none';
+      if (!email || !pass) { err.textContent = 'Enter credentials.'; err.style.display = 'block'; return; }
+      btn.textContent = 'Authenticating…'; btn.disabled = true;
+      try {
+        const cred = await loginUser(email, pass);
+        if (!await isAdmin(cred.user.uid)) {
+          const { logoutUser } = await import('/js/firebase-services.js');
+          await logoutUser();
+          throw new Error('Not admin');
+        }
+        window.location.href = '/admin/dashboard.html';
+      } catch(e) {
+        err.textContent = e.message === 'Not admin' ? 'Access denied. Admin only.' : 'Invalid credentials.';
+        err.style.display = 'block';
+        btn.textContent = 'Access Dashboard'; btn.disabled = false;
+      }
+    }
+    document.getElementById('admin-login-btn').addEventListener('click', doLogin);
+    document.getElementById('admin-pass').addEventListener('keydown', (e) => { if (e.key==='Enter') doLogin(); });
+  </script>
+</body>
+</html>

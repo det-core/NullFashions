@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout — Null Fashions</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/main.css">
+  <script src="https://js.paystack.co/v1/inline.js"></script>
+  <style>
+    .checkout-layout { display: grid; grid-template-columns: 1fr 380px; gap: 40px; align-items: start; }
+    @media (max-width: 900px) { .checkout-layout { grid-template-columns: 1fr; } }
+    .checkout-section {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 8px; padding: 28px; margin-bottom: 20px;
+    }
+    .checkout-section-title {
+      font-family: 'Cinzel', serif; font-size: 16px;
+      margin-bottom: 20px; padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .section-num {
+      width: 26px; height: 26px; border-radius: 50%;
+      background: var(--gold); color: #000;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700;
+    }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 600px) { .form-row { grid-template-columns: 1fr; } }
+    .order-item { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+    .order-item:last-child { border-bottom: none; }
+    .order-item img { width: 56px; height: 70px; object-fit: cover; border-radius: 4px; border: 1px solid var(--border); }
+    .order-item-name { font-size: 13px; font-family: 'Cinzel', serif; margin-bottom: 4px; }
+    .order-item-meta { font-size: 11px; color: var(--text-muted); }
+  </style>
+</head>
+<body>
+  <div class="page-hero" style="padding:90px 0 40px;">
+    <div class="container">
+      <h1 class="page-hero-title">Checkout</h1>
+      <div class="checkout-steps" style="margin-top:20px;">
+        <div class="checkout-step done"><div class="step-num">✓</div>Cart</div>
+        <div class="checkout-step active"><div class="step-num">2</div>Details</div>
+        <div class="checkout-step"><div class="step-num">3</div>Payment</div>
+        <div class="checkout-step"><div class="step-num">4</div>Confirm</div>
+      </div>
+    </div>
+  </div>
+
+  <section>
+    <div class="container">
+      <div class="checkout-layout">
+        <!-- Left: Forms -->
+        <div>
+          <!-- Contact Info -->
+          <div class="checkout-section">
+            <h3 class="checkout-section-title"><span class="section-num">1</span>Contact Information</h3>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">First Name *</label>
+                <input type="text" id="first-name" class="form-input" placeholder="John" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Last Name *</label>
+                <input type="text" id="last-name" class="form-input" placeholder="Doe" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Email Address *</label>
+              <input type="email" id="email" class="form-input" placeholder="john@example.com" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Phone Number *</label>
+              <input type="tel" id="phone" class="form-input" placeholder="+234 800 000 0000" required>
+            </div>
+          </div>
+
+          <!-- Shipping Address -->
+          <div class="checkout-section">
+            <h3 class="checkout-section-title"><span class="section-num">2</span>Shipping Address</h3>
+            <div class="form-group">
+              <label class="form-label">Street Address *</label>
+              <input type="text" id="address" class="form-input" placeholder="123 Fashion Street" required>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">City *</label>
+                <input type="text" id="city" class="form-input" placeholder="Lagos" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">State *</label>
+                <select id="state" class="form-select" required>
+                  <option value="">Select State</option>
+                  <option>Abia</option><option>Adamawa</option><option>Akwa Ibom</option>
+                  <option>Anambra</option><option>Bauchi</option><option>Bayelsa</option>
+                  <option>Benue</option><option>Borno</option><option>Cross River</option>
+                  <option>Delta</option><option>Ebonyi</option><option>Edo</option>
+                  <option>Ekiti</option><option>Enugu</option><option>FCT</option>
+                  <option>Gombe</option><option>Imo</option><option>Jigawa</option>
+                  <option>Kaduna</option><option>Kano</option><option>Katsina</option>
+                  <option>Kebbi</option><option>Kogi</option><option>Kwara</option>
+                  <option selected>Lagos</option><option>Nasarawa</option><option>Niger</option>
+                  <option>Ogun</option><option>Ondo</option><option>Osun</option>
+                  <option>Oyo</option><option>Plateau</option><option>Rivers</option>
+                  <option>Sokoto</option><option>Taraba</option><option>Yobe</option>
+                  <option>Zamfara</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Postal Code</label>
+              <input type="text" id="postal" class="form-input" placeholder="100001">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Additional Notes</label>
+              <textarea id="notes" class="form-textarea" placeholder="Special delivery instructions…" style="min-height:72px;"></textarea>
+            </div>
+          </div>
+
+          <!-- Shipping Method -->
+          <div class="checkout-section">
+            <h3 class="checkout-section-title"><span class="section-num">3</span>Shipping Method</h3>
+            <label style="display:flex;align-items:center;gap:12px;padding:14px;border:1px solid var(--border-gold);border-radius:6px;cursor:pointer;margin-bottom:10px;background:rgba(212,175,55,0.04);">
+              <input type="radio" name="shipping" value="standard" checked style="accent-color:var(--gold);">
+              <div style="flex:1;">
+                <p style="font-size:13px;font-weight:600;">Standard Delivery <span style="color:var(--text-muted);font-weight:400;">(3-7 days)</span></p>
+              </div>
+              <span style="color:var(--gold);font-weight:700;" id="standard-fee">₦2,500</span>
+            </label>
+            <label style="display:flex;align-items:center;gap:12px;padding:14px;border:1px solid var(--border);border-radius:6px;cursor:pointer;">
+              <input type="radio" name="shipping" value="express" style="accent-color:var(--gold);">
+              <div style="flex:1;">
+                <p style="font-size:13px;font-weight:600;">Express Delivery <span style="color:var(--text-muted);font-weight:400;">(1-2 days)</span></p>
+              </div>
+              <span style="font-weight:700;">₦5,000</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Right: Summary -->
+        <div style="position:sticky;top:90px;">
+          <div class="cart-totals">
+            <h3>Order Summary</h3>
+            <div id="order-items-list" style="margin-bottom:16px;"></div>
+            <div class="totals-row"><span>Subtotal</span><span id="co-subtotal">₦0</span></div>
+            <div class="totals-row" id="co-discount-row" style="display:none;"><span id="co-discount-label">Discount</span><span id="co-discount-val" style="color:#4ade80;"></span></div>
+            <div class="totals-row"><span>Shipping</span><span id="co-shipping">₦2,500</span></div>
+            <div class="totals-row grand"><span>Total</span><span id="co-total">₦0</span></div>
+            <button class="btn-gold" style="width:100%;margin-top:20px;font-size:13px;" id="pay-btn">
+              Pay with Paystack
+            </button>
+            <div style="display:flex;align-items:center;justify-content:center;gap:6px;margin-top:12px;font-size:11px;color:var(--text-dim);">
+              <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              256-bit SSL Encryption
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script type="module">
+    import { initComponents } from '/components/inject.js';
+    import { Cart, Toast, fmt, isValidEmail } from '/js/utils.js';
+    import { createOrder, getCurrentUser, getUserDoc, updateOrderStatus } from '/js/firebase-services.js';
+
+    initComponents();
+
+    const SHIPPING_STANDARD = 2500;
+    const SHIPPING_EXPRESS = 5000;
+    const FREE_THRESHOLD = 50000;
+
+    let cartItems = Cart.get();
+    let coupon = null;
+    try { coupon = JSON.parse(sessionStorage.getItem('nf_coupon') || 'null'); } catch {}
+
+    if (!cartItems.length) { window.location.href = '/pages/cart.html'; }
+
+    // ── Pre-fill if logged in ─────────────────────────────
+    const user = getCurrentUser();
+    if (user) {
+      document.getElementById('email').value = user.email || '';
+      if (user.displayName) {
+        const parts = user.displayName.split(' ');
+        document.getElementById('first-name').value = parts[0] || '';
+        document.getElementById('last-name').value = parts.slice(1).join(' ') || '';
+      }
+      getUserDoc(user.uid).then(doc => {
+        if (doc?.phone) document.getElementById('phone').value = doc.phone;
+        if (doc?.addresses?.length) {
+          const addr = doc.addresses[0];
+          if (addr.address) document.getElementById('address').value = addr.address;
+          if (addr.city) document.getElementById('city').value = addr.city;
+          if (addr.postal) document.getElementById('postal').value = addr.postal;
+        }
+      }).catch(() => {});
+    }
+
+    // ── Render Order Items ────────────────────────────────
+    function renderItems() {
+      document.getElementById('order-items-list').innerHTML = cartItems.map(item => `
+        <div class="order-item">
+          <img src="${item.image}" alt="${item.name}" onerror="this.src='https://via.placeholder.com/56x70/111111/D4AF37?text=NF'">
+          <div style="flex:1;">
+            <p class="order-item-name">${item.name}</p>
+            <p class="order-item-meta">Size: ${item.size} · Qty: ${item.qty}</p>
+          </div>
+          <span style="color:var(--gold);font-weight:700;font-size:13px;">${fmt.price(item.price * item.qty)}</span>
+        </div>`).join('');
+      updateTotals();
+    }
+
+    function getShippingFee() {
+      const method = document.querySelector('input[name="shipping"]:checked')?.value;
+      const subtotal = cartItems.reduce((s, i) => s + i.price * i.qty, 0);
+      if (subtotal >= FREE_THRESHOLD) return 0;
+      return method === 'express' ? SHIPPING_EXPRESS : SHIPPING_STANDARD;
+    }
+
+    function updateTotals() {
+      const subtotal = cartItems.reduce((s, i) => s + i.price * i.qty, 0);
+      const shipping = getShippingFee();
+      const discount = coupon?.discount || 0;
+      const total = Math.max(0, subtotal - discount + shipping);
+
+      document.getElementById('co-subtotal').textContent = fmt.price(subtotal);
+      document.getElementById('co-shipping').textContent = shipping === 0 ? '🎉 Free!' : fmt.price(shipping);
+      if (coupon) {
+        document.getElementById('co-discount-row').style.display = 'flex';
+        document.getElementById('co-discount-label').textContent = `Discount (${coupon.code})`;
+        document.getElementById('co-discount-val').textContent = `-${fmt.price(discount)}`;
+      }
+      document.getElementById('co-total').textContent = fmt.price(total);
+    }
+
+    document.querySelectorAll('input[name="shipping"]').forEach(r => r.addEventListener('change', updateTotals));
+
+    // ── Validation ────────────────────────────────────────
+    function validate() {
+      const fields = [
+        { id: 'first-name', label: 'First Name' },
+        { id: 'last-name', label: 'Last Name' },
+        { id: 'email', label: 'Email' },
+        { id: 'phone', label: 'Phone' },
+        { id: 'address', label: 'Address' },
+        { id: 'city', label: 'City' },
+        { id: 'state', label: 'State' },
+      ];
+      for (const f of fields) {
+        const el = document.getElementById(f.id);
+        if (!el.value.trim()) { Toast.show(`${f.label} is required`, 'error'); el.focus(); return false; }
+      }
+      if (!isValidEmail(document.getElementById('email').value)) {
+        Toast.show('Enter a valid email address', 'error'); return false;
+      }
+      return true;
+    }
+
+    // ── Pay ───────────────────────────────────────────────
+    document.getElementById('pay-btn').addEventListener('click', async () => {
+      if (!validate()) return;
+
+      const btn = document.getElementById('pay-btn');
+      btn.textContent = 'Processing…'; btn.disabled = true;
+
+      const subtotal = cartItems.reduce((s, i) => s + i.price * i.qty, 0);
+      const shipping = getShippingFee();
+      const discount = coupon?.discount || 0;
+      const total = Math.max(0, subtotal - discount + shipping);
+      const email = document.getElementById('email').value.trim();
+
+      // Create pending order in Firestore
+      let orderId;
+      try {
+        orderId = await createOrder({
+          userId: user?.uid || null,
+          email,
+          customer: {
+            firstName: document.getElementById('first-name').value.trim(),
+            lastName: document.getElementById('last-name').value.trim(),
+            phone: document.getElementById('phone').value.trim(),
+          },
+          shipping: {
+            address: document.getElementById('address').value.trim(),
+            city: document.getElementById('city').value.trim(),
+            state: document.getElementById('state').value,
+            postal: document.getElementById('postal').value.trim(),
+            method: document.querySelector('input[name="shipping"]:checked')?.value || 'standard',
+            fee: shipping,
+          },
+          notes: document.getElementById('notes').value.trim(),
+          items: cartItems,
+          subtotal, discount, shippingFee: shipping,
+          total, couponCode: coupon?.code || null,
+          status: 'pending',
+        });
+      } catch(e) {
+        Toast.show('Could not create order. Try again.', 'error');
+        btn.textContent = 'Pay with Paystack'; btn.disabled = false;
+        return;
+      }
+
+      // Paystack
+      const handler = PaystackPop.setup({
+        key: 'pk_test_YOUR_PAYSTACK_PUBLIC_KEY',
+        email,
+        amount: total * 100,
+        ref: `NF-${orderId}-${Date.now()}`,
+        currency: 'NGN',
+        metadata: { orderId, custom_fields: [
+          { display_name: 'Order ID', variable_name: 'order_id', value: orderId }
+        ]},
+        async callback(response) {
+          try {
+            await updateOrderStatus(orderId, 'paid', { paystackRef: response.reference });
+
+            // Handle POD fulfillment
+            for (const item of cartItems) {
+              if (item.supplier === 'printful') {
+                console.log('[Printful] Would create order for item:', item.name);
+              } else if (item.supplier === 'printify') {
+                console.log('[Printify] Would create order for item:', item.name);
+              }
+            }
+
+            // Increment coupon usage
+            if (coupon?.id) {
+              const { incrementCouponUsage } = await import('/js/firebase-services.js');
+              await incrementCouponUsage(coupon.id).catch(() => {});
+            }
+
+            Cart.clear();
+            sessionStorage.removeItem('nf_coupon');
+            window.location.href = `/pages/order-success.html?id=${orderId}`;
+          } catch(e) {
+            Toast.show('Payment received but order update failed. Contact support.', 'error');
+            btn.textContent = 'Pay with Paystack'; btn.disabled = false;
+          }
+        },
+        onClose() {
+          Toast.show('Payment cancelled.', 'info');
+          btn.textContent = 'Pay with Paystack'; btn.disabled = false;
+        }
+      });
+      handler.openIframe();
+    });
+
+    renderItems();
+  </script>
+</body>
+</html>

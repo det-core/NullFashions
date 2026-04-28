@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — Null Fashions</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/main.css">
+  <style>
+    .auth-bg {
+      min-height: 100vh;
+      display: flex;
+      background: var(--bg);
+    }
+    .auth-visual {
+      flex: 1;
+      display: none;
+      position: relative;
+      overflow: hidden;
+      background: #000;
+    }
+    @media (min-width: 900px) { .auth-visual { display: block; } }
+    .auth-visual-img {
+      width: 100%; height: 100%; object-fit: cover;
+      opacity: 0.4;
+    }
+    .auth-visual-overlay {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 40px;
+      text-align: center;
+    }
+    .auth-visual-logo {
+      font-family: 'Cinzel', serif;
+      font-size: 48px; font-weight: 900;
+      background: linear-gradient(135deg, var(--gold), var(--gold-light));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      margin-bottom: 12px;
+    }
+    .auth-panel {
+      width: 100%; max-width: 480px;
+      display: flex; align-items: center; justify-content: center;
+      padding: 40px 24px;
+      background: var(--bg);
+    }
+    .auth-inner { width: 100%; max-width: 400px; }
+    .divider { display: flex; align-items: center; gap: 12px; margin: 24px 0; }
+    .divider-line { flex: 1; height: 1px; background: var(--border); }
+    .divider-text { font-size: 11px; color: var(--text-dim); letter-spacing: 0.1em; }
+    .tab-switch { display: flex; border-bottom: 1px solid var(--border); margin-bottom: 32px; }
+    .tab-switch-btn {
+      flex: 1; text-align: center;
+      padding: 14px;
+      font-size: 12px; font-weight: 700; letter-spacing: 0.12em;
+      text-transform: uppercase; cursor: pointer;
+      border-bottom: 2px solid transparent; margin-bottom: -1px;
+      color: var(--text-muted); transition: all 0.2s;
+    }
+    .tab-switch-btn.active { color: var(--gold); border-bottom-color: var(--gold); }
+    .forgot-link {
+      font-size: 12px; color: var(--gold);
+      display: block; text-align: right;
+      margin-top: -12px; margin-bottom: 20px;
+    }
+    .forgot-link:hover { color: var(--gold-light); }
+    #forgot-panel { display: none; }
+  </style>
+</head>
+<body>
+  <div class="auth-bg">
+    <!-- Visual Side -->
+    <div class="auth-visual">
+      <img src="https://images.unsplash.com/photo-1556821840-3a63f15732ce?w=900&q=80" alt="Null Fashions" class="auth-visual-img">
+      <div class="auth-visual-overlay">
+        <div class="auth-visual-logo">NULL<br>FASHIONS</div>
+        <p style="color:var(--silver);letter-spacing:0.5em;font-size:13px;text-transform:uppercase;">Zero Limits</p>
+        <div style="margin-top:48px;max-width:300px;">
+          <p style="color:rgba(255,255,255,0.5);font-size:13px;line-height:1.8;">Join the empire. Get early access to drops, member exclusives, and zero-limits style.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Auth Panel -->
+    <div class="auth-panel">
+      <div class="auth-inner">
+        <!-- Logo (mobile) -->
+        <div class="auth-logo" style="display:none;" id="mobile-logo">NULL FASHIONS</div>
+
+        <!-- Tab Switcher -->
+        <div class="tab-switch" id="auth-tabs">
+          <button class="tab-switch-btn active" id="login-tab-btn" onclick="switchTab('login')">Sign In</button>
+          <button class="tab-switch-btn" id="register-tab-btn" onclick="switchTab('register')">Create Account</button>
+        </div>
+
+        <!-- Login Form -->
+        <div id="login-panel">
+          <div class="form-group">
+            <label class="form-label">Email Address</label>
+            <input type="email" id="login-email" class="form-input" placeholder="your@email.com" autocomplete="email">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <input type="password" id="login-pass" class="form-input" placeholder="••••••••" autocomplete="current-password">
+          </div>
+          <a href="#" class="forgot-link" onclick="switchTab('forgot');return false;">Forgot password?</a>
+          <p id="login-error" style="font-size:12px;color:#f87171;margin-bottom:12px;display:none;"></p>
+          <button class="btn-gold" style="width:100%;" id="login-btn">Sign In</button>
+          <div class="divider"><div class="divider-line"></div><span class="divider-text">or</span><div class="divider-line"></div></div>
+          <p style="text-align:center;font-size:13px;color:var(--text-muted);">
+            Don't have an account?
+            <a href="#" onclick="switchTab('register');return false;" style="color:var(--gold);">Create one</a>
+          </p>
+        </div>
+
+        <!-- Register Form -->
+        <div id="register-panel" style="display:none;">
+          <div class="form-group">
+            <label class="form-label">Full Name</label>
+            <input type="text" id="reg-name" class="form-input" placeholder="John Doe" autocomplete="name">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email Address</label>
+            <input type="email" id="reg-email" class="form-input" placeholder="your@email.com" autocomplete="email">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <input type="password" id="reg-pass" class="form-input" placeholder="Min. 6 characters" autocomplete="new-password">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Confirm Password</label>
+            <input type="password" id="reg-confirm" class="form-input" placeholder="Re-enter password" autocomplete="new-password">
+          </div>
+          <label style="display:flex;align-items:flex-start;gap:10px;font-size:12px;color:var(--text-muted);margin-bottom:20px;cursor:pointer;">
+            <input type="checkbox" id="terms-check" style="accent-color:var(--gold);margin-top:2px;">
+            I agree to the <a href="/pages/terms.html" style="color:var(--gold);margin:0 4px;">Terms of Service</a> and <a href="/pages/privacy.html" style="color:var(--gold);margin:0 4px;">Privacy Policy</a>
+          </label>
+          <p id="reg-error" style="font-size:12px;color:#f87171;margin-bottom:12px;display:none;"></p>
+          <button class="btn-gold" style="width:100%;" id="register-btn">Create Account</button>
+          <div class="divider"><div class="divider-line"></div><span class="divider-text">or</span><div class="divider-line"></div></div>
+          <p style="text-align:center;font-size:13px;color:var(--text-muted);">
+            Already have an account?
+            <a href="#" onclick="switchTab('login');return false;" style="color:var(--gold);">Sign in</a>
+          </p>
+        </div>
+
+        <!-- Forgot Password -->
+        <div id="forgot-panel">
+          <p style="font-size:13px;color:var(--text-muted);margin-bottom:24px;">Enter your email and we'll send a reset link.</p>
+          <div class="form-group">
+            <label class="form-label">Email Address</label>
+            <input type="email" id="forgot-email" class="form-input" placeholder="your@email.com">
+          </div>
+          <p id="forgot-msg" style="font-size:12px;margin-bottom:12px;display:none;"></p>
+          <button class="btn-gold" style="width:100%;" id="forgot-btn">Send Reset Link</button>
+          <div class="divider"><div class="divider-line"></div><span class="divider-text">or</span><div class="divider-line"></div></div>
+          <p style="text-align:center;font-size:13px;color:var(--text-muted);">
+            <a href="#" onclick="switchTab('login');return false;" style="color:var(--gold);">← Back to sign in</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initComponents } from '/components/inject.js';
+    import { loginUser, registerUser, resetPassword, onAuthChange, isAdmin } from '/js/firebase-services.js';
+    import { Toast, isValidEmail } from '/js/utils.js';
+    import { Theme } from '/js/utils.js';
+
+    Theme.init();
+
+    // Check if already logged in
+    onAuthChange(async (user) => {
+      if (user) {
+        const admin = await isAdmin(user.uid);
+        const redirect = new URLSearchParams(location.search).get('redirect') || '/pages/dashboard.html';
+        window.location.href = admin ? '/admin/dashboard.html' : redirect;
+      }
+    });
+
+    // Mobile logo visibility
+    if (window.innerWidth < 900) document.getElementById('mobile-logo').style.display = 'block';
+
+    window.switchTab = (tab) => {
+      const panels = ['login-panel', 'register-panel', 'forgot-panel'];
+      panels.forEach(p => document.getElementById(p).style.display = 'none');
+      document.getElementById('login-tab-btn')?.classList.remove('active');
+      document.getElementById('register-tab-btn')?.classList.remove('active');
+      document.getElementById(`${tab}-panel`).style.display = 'block';
+      if (tab === 'login') document.getElementById('login-tab-btn').classList.add('active');
+      if (tab === 'register') document.getElementById('register-tab-btn').classList.add('active');
+    };
+
+    // ── Login ──────────────────────────────────────────────
+    document.getElementById('login-btn').addEventListener('click', async () => {
+      const email = document.getElementById('login-email').value.trim();
+      const pass = document.getElementById('login-pass').value;
+      const errEl = document.getElementById('login-error');
+      errEl.style.display = 'none';
+      if (!email || !pass) { errEl.textContent = 'Please fill in all fields.'; errEl.style.display = 'block'; return; }
+      const btn = document.getElementById('login-btn');
+      btn.textContent = 'Signing in…'; btn.disabled = true;
+      try {
+        await loginUser(email, pass);
+        Toast.show('Welcome back!', 'success');
+      } catch(e) {
+        const msgs = {
+          'auth/invalid-credential': 'Invalid email or password.',
+          'auth/user-not-found': 'No account found with this email.',
+          'auth/wrong-password': 'Incorrect password.',
+          'auth/too-many-requests': 'Too many attempts. Try again later.',
+        };
+        errEl.textContent = msgs[e.code] || 'Sign in failed. Try again.';
+        errEl.style.display = 'block';
+        btn.textContent = 'Sign In'; btn.disabled = false;
+      }
+    });
+
+    document.getElementById('login-pass').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') document.getElementById('login-btn').click();
+    });
+
+    // ── Register ───────────────────────────────────────────
+    document.getElementById('register-btn').addEventListener('click', async () => {
+      const name = document.getElementById('reg-name').value.trim();
+      const email = document.getElementById('reg-email').value.trim();
+      const pass = document.getElementById('reg-pass').value;
+      const confirm = document.getElementById('reg-confirm').value;
+      const errEl = document.getElementById('reg-error');
+      errEl.style.display = 'none';
+
+      if (!name || !email || !pass || !confirm) { errEl.textContent = 'Please fill in all fields.'; errEl.style.display = 'block'; return; }
+      if (!isValidEmail(email)) { errEl.textContent = 'Enter a valid email.'; errEl.style.display = 'block'; return; }
+      if (pass.length < 6) { errEl.textContent = 'Password must be at least 6 characters.'; errEl.style.display = 'block'; return; }
+      if (pass !== confirm) { errEl.textContent = 'Passwords do not match.'; errEl.style.display = 'block'; return; }
+      if (!document.getElementById('terms-check').checked) { errEl.textContent = 'Please accept the terms.'; errEl.style.display = 'block'; return; }
+
+      const btn = document.getElementById('register-btn');
+      btn.textContent = 'Creating account…'; btn.disabled = true;
+      try {
+        await registerUser(email, pass, name);
+        Toast.show('Account created! Welcome to the empire.', 'success');
+      } catch(e) {
+        const msgs = {
+          'auth/email-already-in-use': 'An account with this email already exists.',
+          'auth/invalid-email': 'Invalid email address.',
+          'auth/weak-password': 'Password is too weak.',
+        };
+        errEl.textContent = msgs[e.code] || 'Registration failed. Try again.';
+        errEl.style.display = 'block';
+        btn.textContent = 'Create Account'; btn.disabled = false;
+      }
+    });
+
+    // ── Forgot Password ────────────────────────────────────
+    document.getElementById('forgot-btn').addEventListener('click', async () => {
+      const email = document.getElementById('forgot-email').value.trim();
+      const msg = document.getElementById('forgot-msg');
+      if (!email) { msg.textContent = 'Enter your email.'; msg.style.color = '#f87171'; msg.style.display = 'block'; return; }
+      const btn = document.getElementById('forgot-btn');
+      btn.textContent = 'Sending…'; btn.disabled = true;
+      try {
+        await resetPassword(email);
+        msg.textContent = '✓ Reset link sent! Check your inbox.';
+        msg.style.color = '#4ade80'; msg.style.display = 'block';
+        btn.textContent = 'Sent!';
+      } catch(e) {
+        msg.textContent = e.code === 'auth/user-not-found' ? 'No account with this email.' : 'Error sending reset link.';
+        msg.style.color = '#f87171'; msg.style.display = 'block';
+        btn.textContent = 'Send Reset Link'; btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

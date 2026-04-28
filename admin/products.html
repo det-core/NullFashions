@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Products — Null Fashions Admin</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/main.css">
+  <style>
+    .img-preview { width:80px;height:100px;object-fit:cover;border-radius:4px;border:1px solid var(--border);margin-top:8px; }
+    .sizes-wrap { display:flex;gap:6px;flex-wrap:wrap;margin-top:8px; }
+    .size-check { display:flex;align-items:center;gap:4px;font-size:12px;cursor:pointer; }
+  </style>
+</head>
+<body>
+<div class="admin-layout">
+  <aside class="admin-sidebar" id="admin-sidebar"></aside>
+  <main class="admin-main">
+    <div class="admin-topbar" id="admin-topbar"></div>
+    <div class="admin-content">
+
+      <div class="admin-card">
+        <div class="admin-card-header">
+          <h3 class="admin-card-title">All Products</h3>
+          <button class="btn-gold btn-sm" id="open-add-btn">+ Add Product</button>
+        </div>
+
+        <!-- Search -->
+        <div style="padding:16px 24px;border-bottom:1px solid var(--border);">
+          <input type="text" id="product-search" class="form-input" placeholder="Search products…" style="max-width:320px;">
+        </div>
+
+        <div style="overflow-x:auto;">
+          <table class="data-table">
+            <thead><tr><th>Image</th><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th>Supplier</th><th>Flags</th><th>Actions</th></tr></thead>
+            <tbody id="products-body">
+              <tr><td colspan="8" style="text-align:center;padding:32px;color:var(--text-muted);">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<!-- Product Modal -->
+<div class="modal-overlay" id="product-modal">
+  <div class="modal" style="max-width:680px;">
+    <div class="modal-header">
+      <h3 class="modal-title" id="modal-title">Add Product</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+        <div class="form-group" style="grid-column:1/-1;">
+          <label class="form-label">Product Name *</label>
+          <input type="text" id="p-name" class="form-input" placeholder="Null Essentials Hoodie">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Price (₦) *</label>
+          <input type="number" id="p-price" class="form-input" placeholder="25000">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Old Price (₦)</label>
+          <input type="number" id="p-old-price" class="form-input" placeholder="30000">
+        </div>
+        <div class="form-group" style="grid-column:1/-1;">
+          <label class="form-label">Image URL *</label>
+          <input type="url" id="p-image" class="form-input" placeholder="https://files.catbox.moe/example.jpg" oninput="previewImg(this.value)">
+          <img id="img-preview" class="img-preview" src="" alt="Preview" style="display:none;">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Category *</label>
+          <select id="p-category" class="form-select">
+            <option value="">Select…</option>
+            <option value="hoodies">Hoodies</option>
+            <option value="tees">Tees</option>
+            <option value="joggers">Joggers</option>
+            <option value="caps">Caps</option>
+            <option value="accessories">Accessories</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Stock Quantity</label>
+          <input type="number" id="p-stock" class="form-input" placeholder="100" value="100">
+        </div>
+        <div class="form-group" style="grid-column:1/-1;">
+          <label class="form-label">Sizes</label>
+          <div class="sizes-wrap">
+            <label class="size-check"><input type="checkbox" value="XS"> XS</label>
+            <label class="size-check"><input type="checkbox" value="S"> S</label>
+            <label class="size-check"><input type="checkbox" value="M" checked> M</label>
+            <label class="size-check"><input type="checkbox" value="L" checked> L</label>
+            <label class="size-check"><input type="checkbox" value="XL" checked> XL</label>
+            <label class="size-check"><input type="checkbox" value="XXL"> XXL</label>
+            <label class="size-check"><input type="checkbox" value="XXXL"> XXXL</label>
+            <label class="size-check"><input type="checkbox" value="One Size"> One Size</label>
+          </div>
+        </div>
+        <div class="form-group" style="grid-column:1/-1;">
+          <label class="form-label">Description</label>
+          <textarea id="p-desc" class="form-textarea" placeholder="Premium streetwear. Zero Limits."></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Supplier</label>
+          <select id="p-supplier" class="form-select">
+            <option value="manual">Manual / Direct</option>
+            <option value="printful">Printful (POD)</option>
+            <option value="printify">Printify (POD)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Supplier Product ID</label>
+          <input type="text" id="p-supplier-id" class="form-input" placeholder="Optional — for POD suppliers">
+        </div>
+      </div>
+      <!-- Flags -->
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0;">
+        <label style="display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;"><input type="checkbox" id="p-featured" style="accent-color:var(--gold);"> Featured</label>
+        <label style="display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;"><input type="checkbox" id="p-new" style="accent-color:var(--gold);"> Newly Added</label>
+        <label style="display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;"><input type="checkbox" id="p-bestseller" style="accent-color:var(--gold);"> Best Seller</label>
+        <label style="display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;"><input type="checkbox" id="p-limited" style="accent-color:var(--gold);"> Limited Drop</label>
+      </div>
+      <button class="btn-gold" style="width:100%;" id="save-product-btn">Save Product</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  import { initAdminLayout } from './admin-layout.js';
+  import { getProducts, addProduct, updateProduct, deleteProduct, getCategories } from '../js/firebase-services.js';
+  import { Toast, fmt } from '../js/utils.js';
+  import { db } from '../js/firebase-services.js';
+  import { doc, updateDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+
+  initAdminLayout('Products');
+
+  let allProducts = [];
+  let editingId = null;
+
+  // Load dynamic categories
+  getCategories().then(cats => {
+    if (!cats.length) return;
+    const sel = document.getElementById('p-category');
+    sel.innerHTML = '<option value="">Select…</option>' + cats.map(c => `<option value="${c.slug||c.id}">${c.name}</option>`).join('');
+  }).catch(() => {});
+
+  // Check URL for ?action=add
+  if (new URLSearchParams(location.search).get('action') === 'add') {
+    setTimeout(() => document.getElementById('open-add-btn').click(), 500);
+  }
+
+  async function loadProducts() {
+    const tbody = document.getElementById('products-body');
+    try {
+      allProducts = await getProducts({ limitCount: 500 });
+      renderTable(allProducts);
+    } catch(e) {
+      tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:32px;color:var(--text-muted);">Failed to load products.</td></tr>`;
+    }
+  }
+
+  function renderTable(products) {
+    const tbody = document.getElementById('products-body');
+    if (!products.length) {
+      tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:32px;color:var(--text-muted);">No products yet. Add your first product!</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = products.map(p => `
+      <tr>
+        <td><img src="${p.image}" style="width:44px;height:54px;object-fit:cover;border-radius:3px;border:1px solid var(--border);" onerror="this.src='https://via.placeholder.com/44x54/111111/D4AF37?text=NF'"></td>
+        <td style="font-family:'Cinzel',serif;font-size:13px;max-width:200px;">
+          <p style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p.name}</p>
+          ${p.oldPrice ? `<p style="font-size:10px;color:#4ade80;margin-top:2px;">Sale</p>` : ''}
+        </td>
+        <td style="font-size:12px;color:var(--text-muted);">${p.category || '—'}</td>
+        <td style="color:var(--gold);font-weight:700;">${fmt.price(p.price)}</td>
+        <td style="font-size:13px;${p.stock <= 5 ? 'color:#f97316;' : ''}">${p.stock ?? '∞'}</td>
+        <td style="font-size:11px;letter-spacing:0.05em;text-transform:capitalize;">${p.supplier || 'manual'}</td>
+        <td style="font-size:11px;">
+          ${p.featured ? '<span style="color:var(--gold);">★</span> ' : ''}
+          ${p.newlyAdded ? '<span style="color:#60a5fa;">N</span> ' : ''}
+          ${p.bestSeller ? '<span style="color:#4ade80;">B</span> ' : ''}
+          ${p.limitedDrop ? '<span style="color:#c084fc;">L</span>' : ''}
+        </td>
+        <td>
+          <div class="table-actions">
+            <button class="action-btn action-edit" onclick="openEdit('${p.id}')">Edit</button>
+            <button class="action-btn action-delete" onclick="deleteProductConfirm('${p.id}','${p.name.replace(/'/g,"\\'")}')">Del</button>
+          </div>
+        </td>
+      </tr>`).join('');
+  }
+
+  // Search
+  document.getElementById('product-search').addEventListener('input', function() {
+    const q = this.value.toLowerCase();
+    renderTable(allProducts.filter(p => p.name?.toLowerCase().includes(q) || p.category?.toLowerCase().includes(q)));
+  });
+
+  // Modal open/close
+  document.getElementById('open-add-btn').addEventListener('click', () => {
+    editingId = null;
+    document.getElementById('modal-title').textContent = 'Add Product';
+    clearForm();
+    document.getElementById('product-modal').classList.add('active');
+  });
+
+  window.closeModal = () => {
+    document.getElementById('product-modal').classList.remove('active');
+    editingId = null;
+  };
+
+  document.getElementById('product-modal').addEventListener('click', (e) => {
+    if (e.target === document.getElementById('product-modal')) closeModal();
+  });
+
+  window.previewImg = (url) => {
+    const preview = document.getElementById('img-preview');
+    if (url) { preview.src = url; preview.style.display = 'block'; }
+    else { preview.style.display = 'none'; }
+  };
+
+  function clearForm() {
+    ['p-name','p-price','p-old-price','p-image','p-desc','p-supplier-id'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('p-category').value = '';
+    document.getElementById('p-supplier').value = 'manual';
+    document.getElementById('p-stock').value = '100';
+    ['p-featured','p-new','p-bestseller','p-limited'].forEach(id => document.getElementById(id).checked = false);
+    document.querySelectorAll('.sizes-wrap input').forEach(cb => cb.checked = ['M','L','XL'].includes(cb.value));
+    document.getElementById('img-preview').style.display = 'none';
+  }
+
+  window.openEdit = (id) => {
+    const p = allProducts.find(x => x.id === id);
+    if (!p) return;
+    editingId = id;
+    document.getElementById('modal-title').textContent = 'Edit Product';
+    document.getElementById('p-name').value = p.name || '';
+    document.getElementById('p-price').value = p.price || '';
+    document.getElementById('p-old-price').value = p.oldPrice || '';
+    document.getElementById('p-image').value = p.image || '';
+    document.getElementById('p-category').value = p.category || '';
+    document.getElementById('p-stock').value = p.stock ?? 100;
+    document.getElementById('p-desc').value = p.description || '';
+    document.getElementById('p-supplier').value = p.supplier || 'manual';
+    document.getElementById('p-supplier-id').value = p.supplierId || '';
+    document.getElementById('p-featured').checked = !!p.featured;
+    document.getElementById('p-new').checked = !!p.newlyAdded;
+    document.getElementById('p-bestseller').checked = !!p.bestSeller;
+    document.getElementById('p-limited').checked = !!p.limitedDrop;
+    document.querySelectorAll('.sizes-wrap input').forEach(cb => cb.checked = (p.sizes || []).includes(cb.value));
+    previewImg(p.image);
+    document.getElementById('product-modal').classList.add('active');
+  };
+
+  window.deleteProductConfirm = async (id, name) => {
+    if (!confirm(`Delete "${name}"? This cannot be undone.`)) return;
+    try {
+      await deleteProduct(id);
+      Toast.show('Product deleted', 'success');
+      loadProducts();
+    } catch { Toast.show('Delete failed', 'error'); }
+  };
+
+  // Save
+  document.getElementById('save-product-btn').addEventListener('click', async () => {
+    const name = document.getElementById('p-name').value.trim();
+    const price = parseFloat(document.getElementById('p-price').value);
+    const image = document.getElementById('p-image').value.trim();
+    const category = document.getElementById('p-category').value;
+
+    if (!name || !price || !image || !category) { Toast.show('Fill in required fields (Name, Price, Image, Category)', 'error'); return; }
+
+    const sizes = [...document.querySelectorAll('.sizes-wrap input:checked')].map(c => c.value);
+    if (!sizes.length) { Toast.show('Select at least one size', 'error'); return; }
+
+    const data = {
+      name,
+      price,
+      oldPrice: parseFloat(document.getElementById('p-old-price').value) || null,
+      image,
+      category,
+      stock: parseInt(document.getElementById('p-stock').value) || 0,
+      description: document.getElementById('p-desc').value.trim(),
+      supplier: document.getElementById('p-supplier').value,
+      supplierId: document.getElementById('p-supplier-id').value.trim() || null,
+      sizes,
+      featured: document.getElementById('p-featured').checked,
+      newlyAdded: document.getElementById('p-new').checked,
+      bestSeller: document.getElementById('p-bestseller').checked,
+      limitedDrop: document.getElementById('p-limited').checked,
+    };
+
+    const btn = document.getElementById('save-product-btn');
+    btn.textContent = 'Saving…'; btn.disabled = true;
+    try {
+      if (editingId) {
+        await updateDoc(doc(db, 'products', editingId), { ...data, updatedAt: serverTimestamp() });
+        Toast.show('Product updated!', 'success');
+      } else {
+        await addProduct(data);
+        Toast.show('Product added!', 'success');
+      }
+      closeModal();
+      loadProducts();
+    } catch(e) {
+      console.error(e);
+      Toast.show('Save failed. Check console.', 'error');
+    }
+    btn.textContent = 'Save Product'; btn.disabled = false;
+  });
+
+  loadProducts();
+</script>
+</body>
+</html>

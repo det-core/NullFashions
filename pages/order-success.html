@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Order Confirmed — Null Fashions</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/main.css">
+  <style>
+    .success-page {
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      padding: 100px 20px 40px;
+    }
+    .success-card {
+      max-width: 560px; width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border-gold);
+      border-radius: 12px;
+      padding: 56px 48px;
+      text-align: center;
+      box-shadow: 0 0 60px rgba(212,175,55,0.1);
+      animation: fadeUp 0.7s ease forwards;
+    }
+    .success-icon {
+      width: 80px; height: 80px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold-dark), var(--gold));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 36px;
+      margin: 0 auto 24px;
+      box-shadow: 0 0 40px rgba(212,175,55,0.3);
+    }
+    .order-detail-row {
+      display: flex; justify-content: space-between;
+      padding: 10px 0; border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .order-detail-row:last-child { border-bottom: none; }
+  </style>
+</head>
+<body>
+  <div class="success-page">
+    <div class="success-card">
+      <div class="success-icon">✓</div>
+      <h1 style="font-family:'Cinzel',serif;font-size:28px;margin-bottom:8px;">Order Confirmed!</h1>
+      <p style="color:var(--text-muted);font-size:14px;margin-bottom:32px;">Thank you for shopping with Null Fashions. Your order is being processed.</p>
+
+      <div id="order-summary" style="background:var(--bg-3);border-radius:8px;padding:20px;margin-bottom:28px;text-align:left;">
+        <p style="font-size:11px;color:var(--text-dim);letter-spacing:0.2em;text-transform:uppercase;margin-bottom:12px;">Order Details</p>
+        <div class="order-detail-row"><span style="color:var(--text-muted);">Order ID</span><span id="order-id-display" style="font-family:'Cinzel',serif;color:var(--gold);">Loading…</span></div>
+        <div class="order-detail-row"><span style="color:var(--text-muted);">Status</span><span class="status-badge status-paid">Paid</span></div>
+        <div class="order-detail-row"><span style="color:var(--text-muted);">Invoice</span><span id="invoice-num">—</span></div>
+        <div class="order-detail-row"><span style="color:var(--text-muted);">Total</span><span id="order-total" style="font-weight:700;color:var(--gold);">—</span></div>
+        <div class="order-detail-row"><span style="color:var(--text-muted);">Shipping</span><span id="order-shipping-addr">—</span></div>
+      </div>
+
+      <p style="font-size:13px;color:var(--text-muted);margin-bottom:28px;">
+        A confirmation will be sent to your email. Track your order anytime from your dashboard.
+      </p>
+
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <a href="/pages/track.html" class="btn-gold">Track My Order</a>
+        <a href="/pages/dashboard.html" class="btn-outline">View Dashboard</a>
+        <a href="/index.html" style="font-size:12px;color:var(--text-muted);margin-top:4px;">← Continue Shopping</a>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initComponents } from '/components/inject.js';
+    import { getOrder } from '/js/firebase-services.js';
+    import { fmt } from '/js/utils.js';
+
+    initComponents();
+
+    const params = new URLSearchParams(location.search);
+    const orderId = params.get('id');
+
+    if (orderId) {
+      document.getElementById('order-id-display').textContent = orderId.slice(0, 12).toUpperCase();
+      getOrder(orderId).then(order => {
+        if (!order) return;
+        document.getElementById('invoice-num').textContent = order.invoiceNumber || '—';
+        document.getElementById('order-total').textContent = order.total ? fmt.price(order.total) : '—';
+        document.getElementById('order-shipping-addr').textContent =
+          order.shipping ? `${order.shipping.city}, ${order.shipping.state}` : '—';
+      }).catch(() => {});
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Product — Null Fashions</title>
+  <meta name="description" content="Premium streetwear by Null Fashions. Zero Limits.">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/main.css">
+  <style>
+    .product-page { padding-top: 100px; }
+    .product-main { padding: 60px 0; }
+    .star-input { display: flex; gap: 4px; flex-direction: row-reverse; justify-content: flex-end; }
+    .star-input input { display: none; }
+    .star-input label { font-size: 24px; color: var(--border); cursor: pointer; transition: color 0.2s; }
+    .star-input input:checked ~ label,
+    .star-input label:hover,
+    .star-input label:hover ~ label { color: var(--gold); }
+    .review-card {
+      padding: 20px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .review-card:last-child { border-bottom: none; }
+    .review-header { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+    .review-avatar {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold-dark), var(--gold));
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Cinzel', serif; font-size: 14px; color: #000;
+    }
+    .review-meta { flex: 1; }
+    .reviewer-name { font-weight: 600; font-size: 14px; }
+    .review-date { font-size: 11px; color: var(--text-dim); margin-top: 1px; }
+    .review-text { font-size: 13px; color: var(--text-muted); line-height: 1.7; }
+    .recently-viewed-grid {
+      display: flex; gap: 16px; overflow-x: auto;
+      padding-bottom: 12px;
+      scrollbar-width: thin;
+    }
+    .recently-viewed-grid .product-card { flex: 0 0 200px; }
+  </style>
+</head>
+<body>
+  <div class="product-page">
+    <div class="container product-main">
+      <!-- Breadcrumb -->
+      <div class="breadcrumb" id="breadcrumb">
+        <a href="/index.html">Home</a>
+        <span class="breadcrumb-sep">›</span>
+        <a href="/pages/shop.html">Shop</a>
+        <span class="breadcrumb-sep">›</span>
+        <span class="breadcrumb-current" id="bc-name">Loading…</span>
+      </div>
+
+      <!-- ── Product Detail Grid ── -->
+      <div class="product-detail-grid" id="product-detail">
+        <!-- Injected by JS -->
+        <div style="grid-column:1/-1;text-align:center;padding:80px 0;">
+          <div class="skeleton skeleton-img" style="width:100%;max-width:450px;margin:0 auto;border-radius:4px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Tabs: Description / Reviews ── -->
+    <div style="background:var(--bg-2);border-top:1px solid var(--border);padding:60px 0;">
+      <div class="container">
+        <div class="tabs" id="product-tabs">
+          <button class="tab-btn active" data-tab="description">Description</button>
+          <button class="tab-btn" data-tab="reviews">Reviews (<span id="review-count">0</span>)</button>
+          <button class="tab-btn" data-tab="shipping">Shipping</button>
+          <button class="tab-btn" data-tab="returns">Returns</button>
+        </div>
+
+        <div class="tab-panel active" id="tab-description">
+          <p id="product-desc-full" style="color:var(--text-muted);line-height:1.9;font-size:14px;max-width:700px;"></p>
+        </div>
+
+        <div class="tab-panel" id="tab-reviews">
+          <!-- Review Form -->
+          <div id="review-form-section" style="margin-bottom:40px;max-width:600px;">
+            <h4 style="font-family:'Cinzel',serif;font-size:16px;margin-bottom:20px;">Write a Review</h4>
+            <div class="form-group">
+              <label class="form-label">Rating</label>
+              <div class="star-input" id="star-input">
+                <input type="radio" id="s5" name="rating" value="5"><label for="s5">★</label>
+                <input type="radio" id="s4" name="rating" value="4"><label for="s4">★</label>
+                <input type="radio" id="s3" name="rating" value="3"><label for="s3">★</label>
+                <input type="radio" id="s2" name="rating" value="2"><label for="s2">★</label>
+                <input type="radio" id="s1" name="rating" value="1"><label for="s1">★</label>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Your Review</label>
+              <textarea class="form-textarea" id="review-text" placeholder="Share your experience with this product…" style="min-height:90px;"></textarea>
+            </div>
+            <button class="btn-gold btn-sm" id="submit-review-btn">Submit Review</button>
+          </div>
+          <!-- Reviews List -->
+          <div id="reviews-list"></div>
+        </div>
+
+        <div class="tab-panel" id="tab-shipping">
+          <div style="max-width:600px;">
+            <h4 style="font-family:'Cinzel',serif;font-size:16px;margin-bottom:16px;">Shipping Information</h4>
+            <div style="display:grid;gap:16px;">
+              <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:20px;">
+                <h5 style="font-weight:700;margin-bottom:6px;">Standard Delivery</h5>
+                <p style="font-size:13px;color:var(--text-muted);">3-7 business days — ₦2,500</p>
+              </div>
+              <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:20px;">
+                <h5 style="font-weight:700;margin-bottom:6px;">Express Delivery</h5>
+                <p style="font-size:13px;color:var(--text-muted);">1-2 business days — ₦5,000</p>
+              </div>
+              <div style="background:rgba(212,175,55,0.05);border:1px solid var(--border-gold);border-radius:8px;padding:20px;">
+                <h5 style="font-weight:700;margin-bottom:6px;color:var(--gold);">Free Shipping</h5>
+                <p style="font-size:13px;color:var(--text-muted);">On orders above ₦50,000</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-panel" id="tab-returns">
+          <div style="max-width:600px;">
+            <h4 style="font-family:'Cinzel',serif;font-size:16px;margin-bottom:16px;">Returns & Exchanges</h4>
+            <p style="color:var(--text-muted);font-size:14px;line-height:1.9;">
+              We accept returns within 14 days of delivery. Items must be unworn, unwashed, and in original packaging with tags attached.
+              To initiate a return, contact us via WhatsApp or email with your order number.
+              Exchanges are subject to availability. Return shipping costs are borne by the customer unless the item is faulty.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Related Products ── -->
+    <section>
+      <div class="container">
+        <div class="section-header">
+          <p class="section-eyebrow">You May Also Like</p>
+          <h2 class="section-title">Related Products</h2>
+          <div class="section-line"></div>
+        </div>
+        <div class="products-grid" id="related-grid"></div>
+      </div>
+    </section>
+
+    <!-- ── Recently Viewed ── -->
+    <section style="background:var(--bg-2);border-top:1px solid var(--border);">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-eyebrow">Your History</p>
+          <h2 class="section-title">Recently Viewed</h2>
+          <div class="section-line"></div>
+        </div>
+        <div class="recently-viewed-grid" id="recently-viewed"></div>
+      </div>
+    </section>
+  </div>
+
+  <script type="module">
+    import { initComponents } from '/components/inject.js';
+    import {
+      getProduct, getProducts, addReview, getProductReviews,
+      incrementProductViews, getCurrentUser, toggleWishlist, getUserDoc
+    } from '/js/firebase-services.js';
+    import { Cart, Toast, fmt, renderStars, RecentlyViewed, Skeleton } from '/js/utils.js';
+
+    initComponents();
+
+    const params = new URLSearchParams(location.search);
+    const productId = params.get('id');
+    let product = null;
+    let selectedSize = null;
+
+    // ── Tab System ──────────────────────────────────────
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tab = btn.dataset.tab;
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(`tab-${tab}`)?.classList.add('active');
+      });
+    });
+
+    // ── Load Product ─────────────────────────────────────
+    async function loadProduct() {
+      if (!productId) { window.location.href = '/pages/shop.html'; return; }
+      try {
+        product = await getProduct(productId);
+        if (!product) { window.location.href = '/pages/shop.html'; return; }
+
+        // SEO
+        document.title = `${product.name} — Null Fashions`;
+        document.querySelector('meta[name="description"]').content = product.description?.slice(0, 160) || `${product.name} by Null Fashions.`;
+        document.getElementById('bc-name').textContent = product.name;
+        document.getElementById('product-desc-full').textContent = product.description || 'Premium quality. Zero Limits.';
+
+        // Track
+        incrementProductViews(productId).catch(() => {});
+        RecentlyViewed.add(productId);
+
+        renderProductDetail(product);
+        loadReviews();
+        loadRelated();
+        loadRecentlyViewed();
+
+        // Wishlist state
+        const user = getCurrentUser();
+        if (user) {
+          const userDoc = await getUserDoc(user.uid);
+          if (userDoc?.wishlist?.includes(productId)) {
+            document.getElementById('wishlist-main-btn')?.classList.add('active');
+            document.getElementById('wishlist-main-btn').textContent = '♥';
+          }
+        }
+      } catch (e) {
+        console.error(e);
+        Toast.show('Failed to load product.', 'error');
+      }
+    }
+
+    // ── Render Detail ─────────────────────────────────────
+    function renderProductDetail(p) {
+      const sizes = p.sizes || ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
+      const images = p.images || [p.image];
+      const discount = p.oldPrice ? Math.round((1 - p.price / p.oldPrice) * 100) : 0;
+
+      document.getElementById('product-detail').innerHTML = `
+        <!-- Gallery -->
+        <div>
+          <div class="product-gallery-main" id="main-img-wrap">
+            <img src="${p.image}" alt="${p.name}" id="main-img" onerror="this.src='https://via.placeholder.com/600x750/111111/D4AF37?text=NF'">
+          </div>
+          ${images.length > 1 ? `<div class="product-gallery-thumbs">${images.map((img, i) => `
+            <img src="${img}" alt="${p.name} ${i+1}" class="gallery-thumb ${i === 0 ? 'active' : ''}" onclick="setMainImg('${img}', this)" onerror="this.src='https://via.placeholder.com/150/111111/D4AF37?text=NF'">
+          `).join('')}</div>` : ''}
+        </div>
+
+        <!-- Info -->
+        <div>
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:8px;">
+            <div>
+              <p style="font-size:11px;letter-spacing:0.3em;text-transform:uppercase;color:var(--text-dim);margin-bottom:8px;">${p.category || 'Apparel'}</p>
+              <h1 style="font-family:'Cinzel',serif;font-size:clamp(24px,3vw,36px);font-weight:700;line-height:1.2;">${p.name}</h1>
+            </div>
+            <button id="wishlist-main-btn" class="wishlist-btn" style="position:static;width:44px;height:44px;flex-shrink:0;" onclick="handleWishlist()">♡</button>
+          </div>
+
+          ${p.rating ? `<div style="display:flex;align-items:center;gap:8px;margin-bottom:16px;">
+            <div>${renderStars(p.rating)}</div>
+            <span style="font-size:13px;color:var(--text-muted)">${p.rating.toFixed(1)} (${p.reviewCount || 0} reviews)</span>
+          </div>` : ''}
+
+          <div style="display:flex;align-items:center;gap:16px;margin-bottom:28px;">
+            <span style="font-family:'Cinzel',serif;font-size:28px;font-weight:700;color:var(--gold);">${fmt.price(p.price)}</span>
+            ${p.oldPrice ? `<span style="font-size:16px;color:var(--text-dim);text-decoration:line-through;">${fmt.price(p.oldPrice)}</span>` : ''}
+            ${discount > 0 ? `<span class="badge badge-sale">-${discount}%</span>` : ''}
+          </div>
+
+          <p style="font-size:13px;color:var(--text-muted);line-height:1.8;margin-bottom:28px;">
+            ${p.description?.slice(0, 200) || 'Premium quality streetwear. Zero Limits.'}
+          </p>
+
+          <!-- Sizes -->
+          <div style="margin-bottom:24px;">
+            <div style="display:flex;justify-content:space-between;margin-bottom:10px;">
+              <label style="font-size:11px;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:var(--text-muted);">Select Size</label>
+              <a href="#" style="font-size:11px;color:var(--gold);letter-spacing:0.05em;">Size Guide</a>
+            </div>
+            <div class="size-grid" id="size-grid">
+              ${sizes.map(s => `<button class="size-btn" onclick="selectSize('${s}', this)">${s}</button>`).join('')}
+            </div>
+            <p id="size-error" style="font-size:12px;color:#ef4444;margin-top:6px;display:none;">Please select a size</p>
+          </div>
+
+          <!-- Qty + CTA -->
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+            <div class="qty-control">
+              <button class="qty-btn" onclick="changeQty(-1)">−</button>
+              <input type="number" class="qty-input" id="qty-input" value="1" min="1" max="${p.stock || 99}">
+              <button class="qty-btn" onclick="changeQty(1)">+</button>
+            </div>
+            <button class="btn-gold" style="flex:1;" onclick="addToCart()">
+              Add to Cart
+            </button>
+          </div>
+          <button class="btn-outline" style="width:100%;margin-bottom:24px;" onclick="buyNow()">Buy Now</button>
+
+          <!-- Stock -->
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:24px;">
+            ${p.stock > 10 ? `<span style="width:8px;height:8px;border-radius:50%;background:#22c55e;"></span><span style="font-size:12px;color:#4ade80;">In Stock</span>` :
+              p.stock > 0 ? `<span style="width:8px;height:8px;border-radius:50%;background:#f97316;"></span><span style="font-size:12px;color:#fb923c;">Only ${p.stock} left</span>` :
+              `<span style="width:8px;height:8px;border-radius:50%;background:#ef4444;"></span><span style="font-size:12px;color:#f87171;">Out of Stock</span>`}
+          </div>
+
+          <!-- Meta -->
+          <div style="border-top:1px solid var(--border);padding-top:20px;display:flex;flex-direction:column;gap:8px;">
+            ${p.category ? `<div style="font-size:12px;color:var(--text-muted);">Category: <a href="/pages/category.html?cat=${p.category}" style="color:var(--gold)">${p.category}</a></div>` : ''}
+            ${p.supplier ? `<div style="font-size:12px;color:var(--text-muted);">Fulfillment: <span style="color:var(--text)">${p.supplier === 'printful' ? 'Printful' : p.supplier === 'printify' ? 'Printify' : 'Direct'}</span></div>` : ''}
+            <div style="font-size:12px;color:var(--text-muted);">SKU: <span style="color:var(--text)">${productId.slice(0, 8).toUpperCase()}</span></div>
+          </div>
+        </div>
+      `;
+    }
+
+    window.setMainImg = (src, thumb) => {
+      document.getElementById('main-img').src = src;
+      document.querySelectorAll('.gallery-thumb').forEach(t => t.classList.remove('active'));
+      thumb.classList.add('active');
+    };
+
+    window.selectSize = (size, btn) => {
+      selectedSize = size;
+      document.querySelectorAll('#size-grid .size-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('size-error').style.display = 'none';
+    };
+
+    window.changeQty = (delta) => {
+      const input = document.getElementById('qty-input');
+      input.value = Math.max(1, Math.min(parseInt(input.value) + delta, product?.stock || 99));
+    };
+
+    window.addToCart = () => {
+      if (!selectedSize) { document.getElementById('size-error').style.display = 'block'; return; }
+      const qty = parseInt(document.getElementById('qty-input').value) || 1;
+      for (let i = 0; i < qty; i++) Cart.add(product, selectedSize, 1);
+      if (qty > 1) Cart.updateQty(`${product.id}_${selectedSize}`, qty);
+    };
+
+    window.buyNow = () => {
+      if (!selectedSize) { document.getElementById('size-error').style.display = 'block'; return; }
+      addToCart();
+      window.location.href = '/pages/checkout.html';
+    };
+
+    window.handleWishlist = async () => {
+      const user = getCurrentUser();
+      if (!user) { Toast.show('Sign in to save to wishlist', 'info'); location.href = '/pages/login.html'; return; }
+      try {
+        const added = await toggleWishlist(user.uid, productId);
+        const btn = document.getElementById('wishlist-main-btn');
+        btn.innerHTML = added ? '♥' : '♡';
+        btn.classList.toggle('active', added);
+        Toast.show(added ? 'Added to wishlist!' : 'Removed', added ? 'success' : 'info');
+      } catch (e) { Toast.show('Error', 'error'); }
+    };
+
+    // ── Reviews ───────────────────────────────────────────
+    async function loadReviews() {
+      const list = document.getElementById('reviews-list');
+      try {
+        const reviews = await getProductReviews(productId);
+        document.getElementById('review-count').textContent = reviews.length;
+        if (!reviews.length) {
+          list.innerHTML = `<p style="color:var(--text-muted);font-size:13px;">No reviews yet. Be the first!</p>`;
+          return;
+        }
+        list.innerHTML = reviews.map(r => `
+          <div class="review-card">
+            <div class="review-header">
+              <div class="review-avatar">${(r.userName || 'U').charAt(0)}</div>
+              <div class="review-meta">
+                <p class="reviewer-name">${r.userName || 'Anonymous'}</p>
+                <div class="review-date">${fmt.ago(r.createdAt)}</div>
+              </div>
+              <div>${renderStars(r.rating)}</div>
+            </div>
+            <p class="review-text">${r.text}</p>
+          </div>`).join('');
+      } catch (e) { console.error(e); }
+    }
+
+    document.getElementById('submit-review-btn').addEventListener('click', async () => {
+      const user = getCurrentUser();
+      if (!user) { Toast.show('Sign in to leave a review', 'info'); location.href = '/pages/login.html'; return; }
+      const rating = parseInt(document.querySelector('#star-input input:checked')?.value || '0');
+      const text = document.getElementById('review-text').value.trim();
+      if (!rating) { Toast.show('Please select a rating', 'error'); return; }
+      if (!text) { Toast.show('Please write a review', 'error'); return; }
+      try {
+        await addReview({ productId, userId: user.uid, userName: user.displayName || 'Customer', rating, text });
+        Toast.show('Review submitted!', 'success');
+        document.getElementById('review-text').value = '';
+        document.querySelectorAll('#star-input input').forEach(r => r.checked = false);
+        loadReviews();
+      } catch { Toast.show('Error submitting review', 'error'); }
+    });
+
+    // ── Related ───────────────────────────────────────────
+    async function loadRelated() {
+      const grid = document.getElementById('related-grid');
+      Skeleton.show(grid, 4);
+      try {
+        const related = await getProducts({ category: product.category, limitCount: 5 });
+        const filtered = related.filter(p => p.id !== productId).slice(0, 4);
+        if (!filtered.length) { grid.innerHTML = ''; return; }
+        grid.innerHTML = filtered.map(p => `
+          <div class="product-card" onclick="location.href='/pages/product.html?id=${p.id}'">
+            <div class="product-card-img">
+              <img src="${p.image}" alt="${p.name}" loading="lazy" onerror="this.src='https://via.placeholder.com/400x500/111111/D4AF37?text=NF'">
+            </div>
+            <div class="product-card-body">
+              <p class="product-category">${p.category || ''}</p>
+              <p class="product-name">${p.name}</p>
+              <div class="product-prices"><span class="product-price">${fmt.price(p.price)}</span></div>
+            </div>
+          </div>`).join('');
+      } catch (e) { grid.innerHTML = ''; }
+    }
+
+    // ── Recently Viewed ───────────────────────────────────
+    async function loadRecentlyViewed() {
+      const container = document.getElementById('recently-viewed');
+      const ids = RecentlyViewed.get().filter(id => id !== productId);
+      if (!ids.length) { container.closest('section').style.display = 'none'; return; }
+      try {
+        const { getProduct } = await import('/js/firebase-services.js');
+        const products = await Promise.all(ids.slice(0, 6).map(id => getProduct(id)));
+        const valid = products.filter(Boolean);
+        if (!valid.length) { container.closest('section').style.display = 'none'; return; }
+        container.innerHTML = valid.map(p => `
+          <div class="product-card" onclick="location.href='/pages/product.html?id=${p.id}'">
+            <div class="product-card-img"><img src="${p.image}" alt="${p.name}" loading="lazy" onerror="this.src='https://via.placeholder.com/300x375/111111/D4AF37?text=NF'"></div>
+            <div class="product-card-body">
+              <p class="product-name" style="font-size:12px;">${p.name}</p>
+              <div class="product-prices"><span class="product-price" style="font-size:13px;">${fmt.price(p.price)}</span></div>
+            </div>
+          </div>`).join('');
+      } catch { container.closest('section').style.display = 'none'; }
+    }
+
+    loadProduct();
+  </script>
+</body>
+</html>

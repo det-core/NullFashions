@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /pages/checkout.html
+Disallow: /pages/order-success.html
+Disallow: /pages/dashboard.html
+
+Sitemap: https://nullfashions.darkempiretech.eu.cc/sitemap.xml

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — Null Fashions Admin</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+<div class="admin-layout">
+  <aside class="admin-sidebar" id="admin-sidebar"></aside>
+  <main class="admin-main">
+    <div class="admin-topbar" id="admin-topbar"></div>
+    <div class="admin-content">
+
+      <!-- Stats -->
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;margin-bottom:32px;">
+        <div class="stat-card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+            <div><div class="stat-value" id="stat-revenue">—</div><div class="stat-label">Total Revenue</div></div>
+            <div class="stat-icon">₦</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+            <div><div class="stat-value" id="stat-orders">—</div><div class="stat-label">Total Orders</div></div>
+            <div class="stat-icon">📦</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+            <div><div class="stat-value" id="stat-users">—</div><div class="stat-label">Customers</div></div>
+            <div class="stat-icon">👥</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+            <div><div class="stat-value" id="stat-products">—</div><div class="stat-label">Products</div></div>
+            <div class="stat-icon">◈</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 340px;gap:24px;margin-bottom:24px;">
+        <!-- Recent Orders -->
+        <div class="admin-card">
+          <div class="admin-card-header">
+            <h3 class="admin-card-title">Recent Orders</h3>
+            <a href="/admin/orders.html" class="action-btn action-view">View All</a>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="data-table">
+              <thead><tr><th>Invoice</th><th>Customer</th><th>Total</th><th>Status</th><th></th></tr></thead>
+              <tbody id="recent-orders-body">
+                <tr><td colspan="5" style="text-align:center;padding:24px;color:var(--text-muted);">Loading…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Quick Stats -->
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <div class="admin-card">
+            <div class="admin-card-header"><h3 class="admin-card-title">Orders by Status</h3></div>
+            <div class="admin-card-body" id="status-breakdown">
+              <p style="color:var(--text-muted);font-size:13px;">Loading…</p>
+            </div>
+          </div>
+          <div class="admin-card">
+            <div class="admin-card-header"><h3 class="admin-card-title">Quick Actions</h3></div>
+            <div class="admin-card-body" style="display:flex;flex-direction:column;gap:8px;">
+              <a href="/admin/products.html?action=add" class="btn-gold btn-sm" style="display:flex;justify-content:center;">+ Add Product</a>
+              <a href="/admin/orders.html" class="btn-outline btn-sm" style="display:flex;justify-content:center;">View Orders</a>
+              <a href="/admin/coupons.html?action=add" class="btn-outline btn-sm" style="display:flex;justify-content:center;">Create Coupon</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top Products -->
+      <div class="admin-card">
+        <div class="admin-card-header">
+          <h3 class="admin-card-title">Top Products</h3>
+          <a href="/admin/products.html" class="action-btn action-view">Manage</a>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="data-table">
+            <thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Sales</th></tr></thead>
+            <tbody id="top-products-body">
+              <tr><td colspan="5" style="text-align:center;padding:24px;color:var(--text-muted);">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<script type="module">
+  import { initAdminLayout } from './admin-layout.js';
+  import { getAllOrders, getAllUsers, getProducts } from '../js/firebase-services.js';
+  import { fmt } from '../js/utils.js';
+
+  initAdminLayout('Dashboard');
+
+  function capitalize(s) { return s?.charAt(0).toUpperCase() + s?.slice(1) || ''; }
+
+  async function loadStats() {
+    try {
+      const [orders, users, products] = await Promise.all([
+        getAllOrders(), getAllUsers(), getProducts({ limitCount: 200 })
+      ]);
+
+      const revenue = orders.filter(o => ['paid','processing','shipped','delivered'].includes(o.status))
+        .reduce((s, o) => s + (o.total || 0), 0);
+
+      document.getElementById('stat-revenue').textContent = fmt.price(revenue);
+      document.getElementById('stat-orders').textContent = orders.length;
+      document.getElementById('stat-users').textContent = users.filter(u => u.role !== 'admin').length;
+      document.getElementById('stat-products').textContent = products.length;
+
+      // Recent orders
+      const tbody = document.getElementById('recent-orders-body');
+      const recent = orders.slice(0, 10);
+      if (!recent.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:24px;color:var(--text-muted);">No orders yet</td></tr>`;
+      } else {
+        tbody.innerHTML = recent.map(o => `
+          <tr>
+            <td style="font-family:'Cinzel',serif;color:var(--gold);font-size:12px;">${o.invoiceNumber || o.id.slice(0,8).toUpperCase()}</td>
+            <td style="font-size:13px;">${o.customer?.firstName || ''} ${o.customer?.lastName || ''}<br><span style="font-size:11px;color:var(--text-muted);">${o.email || ''}</span></td>
+            <td style="font-weight:700;">${fmt.price(o.total || 0)}</td>
+            <td><span class="status-badge status-${o.status}">${capitalize(o.status)}</span></td>
+            <td><a href="/admin/orders.html?id=${o.id}" class="action-btn action-view">View</a></td>
+          </tr>`).join('');
+      }
+
+      // Status breakdown
+      const statuses = ['pending','paid','processing','shipped','delivered','cancelled'];
+      const counts = {};
+      statuses.forEach(s => counts[s] = orders.filter(o => o.status === s).length);
+      document.getElementById('status-breakdown').innerHTML = statuses.map(s => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);">
+          <span class="status-badge status-${s}">${capitalize(s)}</span>
+          <span style="font-family:'Cinzel',serif;font-weight:700;">${counts[s]}</span>
+        </div>`).join('');
+
+      // Top products
+      const sorted = [...products].sort((a, b) => (b.sales || 0) - (a.sales || 0)).slice(0, 8);
+      const tbody2 = document.getElementById('top-products-body');
+      if (!sorted.length) {
+        tbody2.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:24px;color:var(--text-muted);">No products yet</td></tr>`;
+      } else {
+        tbody2.innerHTML = sorted.map(p => `
+          <tr>
+            <td>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <img src="${p.image}" alt="${p.name}" style="width:40px;height:50px;object-fit:cover;border-radius:3px;border:1px solid var(--border);" onerror="this.src='https://via.placeholder.com/40x50/111111/D4AF37?text=NF'">
+                <span style="font-size:13px;font-family:'Cinzel',serif;">${p.name}</span>
+              </div>
+            </td>
+            <td style="font-size:12px;color:var(--text-muted);">${p.category || '—'}</td>
+            <td style="color:var(--gold);font-weight:700;">${fmt.price(p.price)}</td>
+            <td>
+              <span style="font-size:12px;${p.stock <= 5 ? 'color:#f97316;' : 'color:#4ade80;'}">${p.stock ?? '∞'}</span>
+            </td>
+            <td style="font-weight:700;">${p.sales || 0}</td>
+          </tr>`).join('');
+      }
+    } catch(e) {
+      console.error(e);
+    }
+  }
+
+  loadStats();
+</script>
+</body>
+</html>

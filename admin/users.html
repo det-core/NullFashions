@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Users — Null Fashions Admin</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+<div class="admin-layout">
+  <aside class="admin-sidebar" id="admin-sidebar"></aside>
+  <main class="admin-main">
+    <div class="admin-topbar" id="admin-topbar"></div>
+    <div class="admin-content">
+
+      <div class="admin-card">
+        <div class="admin-card-header">
+          <h3 class="admin-card-title">All Customers</h3>
+          <input type="text" id="user-search" class="form-input" placeholder="Search name or email…" style="width:240px;padding:8px 14px;">
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>User</th><th>Email</th><th>Phone</th><th>Joined</th>
+                <th>Orders</th><th>Role</th><th>Status</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="users-tbody">
+              <tr><td colspan="8" style="text-align:center;padding:32px;color:var(--text-muted);">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<!-- User Detail Modal -->
+<div class="modal-overlay" id="user-modal">
+  <div class="modal" style="max-width:640px;">
+    <div class="modal-header">
+      <h3 class="modal-title" id="user-modal-title">User Details</h3>
+      <button class="modal-close" onclick="closeUserModal()">✕</button>
+    </div>
+    <div class="modal-body" id="user-modal-body">Loading…</div>
+  </div>
+</div>
+
+<script type="module">
+  import { initAdminLayout } from './admin-layout.js';
+  import { getAllUsers, getUserOrders, disableUser } from '../js/firebase-services.js';
+  import { Toast, fmt } from '../js/utils.js';
+
+  initAdminLayout('Users');
+
+  let allUsers = [];
+
+  async function loadUsers() {
+    const tbody = document.getElementById('users-tbody');
+    try {
+      allUsers = await getAllUsers();
+      const customers = allUsers.filter(u => u.role !== 'admin');
+      renderTable(customers);
+    } catch {
+      tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:32px;color:var(--text-muted);">Failed to load users.</td></tr>`;
+    }
+  }
+
+  function renderTable(users) {
+    const tbody = document.getElementById('users-tbody');
+    if (!users.length) {
+      tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:32px;color:var(--text-muted);">No customers yet.</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = users.map(u => `
+      <tr style="${u.disabled ? 'opacity:0.5;' : ''}">
+        <td>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--gold-dark),var(--gold));display:flex;align-items:center;justify-content:center;font-family:'Cinzel',serif;font-size:13px;color:#000;font-weight:700;flex-shrink:0;">
+              ${(u.displayName || u.email || 'U').charAt(0).toUpperCase()}
+            </div>
+            <span style="font-size:13px;font-weight:600;">${u.displayName || '—'}</span>
+          </div>
+        </td>
+        <td style="font-size:12px;color:var(--text-muted);">${u.email || '—'}</td>
+        <td style="font-size:12px;color:var(--text-muted);">${u.phone || '—'}</td>
+        <td style="font-size:11px;color:var(--text-muted);">${fmt.date(u.createdAt)}</td>
+        <td style="font-size:13px;">${u.orders?.length || 0}</td>
+        <td>
+          <span style="font-size:10px;font-weight:700;padding:3px 8px;border-radius:10px;text-transform:uppercase;letter-spacing:0.08em;${u.role==='admin'?'background:rgba(212,175,55,0.15);color:var(--gold);':'background:rgba(255,255,255,0.05);color:var(--text-muted);'}">
+            ${u.role || 'customer'}
+          </span>
+        </td>
+        <td>
+          <span style="font-size:11px;font-weight:700;padding:4px 10px;border-radius:10px;${u.disabled?'background:rgba(239,68,68,0.15);color:#f87171;':'background:rgba(34,197,94,0.15);color:#4ade80;'}">
+            ${u.disabled ? 'Disabled' : 'Active'}
+          </span>
+        </td>
+        <td>
+          <div class="table-actions">
+            <button class="action-btn action-view" onclick="viewUser('${u.id}')">View</button>
+            <button class="action-btn ${u.disabled ? 'action-edit' : 'action-delete'}" onclick="toggleDisable('${u.id}',${!u.disabled})">
+              ${u.disabled ? 'Enable' : 'Disable'}
+            </button>
+          </div>
+        </td>
+      </tr>`).join('');
+  }
+
+  // Search
+  document.getElementById('user-search').addEventListener('input', function() {
+    const q = this.value.toLowerCase();
+    renderTable(allUsers.filter(u => u.role !== 'admin' && (
+      (u.displayName || '').toLowerCase().includes(q) ||
+      (u.email || '').toLowerCase().includes(q)
+    )));
+  });
+
+  window.toggleDisable = async (id, disabled) => {
+    try {
+      await disableUser(id, disabled);
+      const u = allUsers.find(x => x.id === id);
+      if (u) u.disabled = disabled;
+      Toast.show(disabled ? 'User disabled' : 'User enabled', 'success');
+      renderTable(allUsers.filter(u => u.role !== 'admin'));
+    } catch { Toast.show('Action failed', 'error'); }
+  };
+
+  window.viewUser = async (id) => {
+    const u = allUsers.find(x => x.id === id);
+    if (!u) return;
+    document.getElementById('user-modal-title').textContent = u.displayName || u.email;
+    document.getElementById('user-modal').classList.add('active');
+    document.getElementById('user-modal-body').innerHTML = '<p style="color:var(--text-muted);">Loading orders…</p>';
+
+    try {
+      const orders = await getUserOrders(id);
+      document.getElementById('user-modal-body').innerHTML = `
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px;">
+          <div>
+            <p style="font-size:11px;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.15em;margin-bottom:8px;">Profile</p>
+            <p style="font-size:13px;margin-bottom:4px;"><strong>Name:</strong> ${u.displayName || '—'}</p>
+            <p style="font-size:13px;margin-bottom:4px;"><strong>Email:</strong> ${u.email || '—'}</p>
+            <p style="font-size:13px;margin-bottom:4px;"><strong>Phone:</strong> ${u.phone || '—'}</p>
+            <p style="font-size:13px;margin-bottom:4px;"><strong>Role:</strong> ${u.role || 'customer'}</p>
+            <p style="font-size:13px;"><strong>Joined:</strong> ${fmt.date(u.createdAt)}</p>
+          </div>
+          <div>
+            <p style="font-size:11px;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.15em;margin-bottom:8px;">Stats</p>
+            <div style="background:var(--bg-3);border-radius:6px;padding:16px;display:grid;gap:8px;">
+              <div style="display:flex;justify-content:space-between;font-size:13px;">
+                <span>Total Orders</span><span style="font-weight:700;">${orders.length}</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:13px;">
+                <span>Total Spent</span>
+                <span style="color:var(--gold);font-weight:700;">${fmt.price(orders.reduce((s,o)=>s+(o.total||0),0))}</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:13px;">
+                <span>Wishlist Items</span><span style="font-weight:700;">${u.wishlist?.length || 0}</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:13px;">
+                <span>Addresses</span><span style="font-weight:700;">${u.addresses?.length || 0}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p style="font-size:11px;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.15em;margin-bottom:12px;">Order History</p>
+        ${!orders.length
+          ? '<p style="color:var(--text-muted);font-size:13px;">No orders yet.</p>'
+          : `<div style="overflow-x:auto;"><table class="data-table">
+              <thead><tr><th>Invoice</th><th>Date</th><th>Total</th><th>Status</th></tr></thead>
+              <tbody>
+                ${orders.slice(0,10).map(o => `
+                  <tr>
+                    <td style="font-family:'Cinzel',serif;color:var(--gold);font-size:12px;">${o.invoiceNumber || o.id.slice(0,8).toUpperCase()}</td>
+                    <td style="font-size:12px;">${fmt.date(o.createdAt)}</td>
+                    <td style="font-weight:700;">${fmt.price(o.total||0)}</td>
+                    <td><span class="status-badge status-${o.status}">${o.status}</span></td>
+                  </tr>`).join('')}
+              </tbody>
+            </table></div>`}
+      `;
+    } catch {
+      document.getElementById('user-modal-body').innerHTML = '<p style="color:#f87171;">Failed to load user data.</p>';
+    }
+  };
+
+  window.closeUserModal = () => document.getElementById('user-modal').classList.remove('active');
+
+  loadUsers();
+</script>
+</body>
+</html>

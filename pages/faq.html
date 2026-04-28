@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FAQ — Null Fashions</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/main.css">
+  <style>
+    .faq-item {
+      border-bottom: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .faq-question {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 20px 0; cursor: pointer;
+      font-size: 15px; font-weight: 600;
+      transition: color 0.2s;
+    }
+    .faq-question:hover { color: var(--gold); }
+    .faq-icon {
+      font-size: 20px; color: var(--gold);
+      transition: transform 0.3s; flex-shrink: 0; margin-left: 16px;
+    }
+    .faq-answer {
+      max-height: 0; overflow: hidden;
+      transition: max-height 0.4s cubic-bezier(.22,1,.36,1), padding 0.3s;
+      font-size: 14px; color: var(--text-muted); line-height: 1.8;
+    }
+    .faq-item.open .faq-answer { max-height: 300px; padding-bottom: 20px; }
+    .faq-item.open .faq-icon { transform: rotate(45deg); }
+    .faq-item.open .faq-question { color: var(--gold); }
+  </style>
+</head>
+<body>
+  <div class="page-hero">
+    <div class="container">
+      <h1 class="page-hero-title">FAQ</h1>
+      <p class="page-hero-sub">Frequently Asked Questions</p>
+    </div>
+  </div>
+
+  <section>
+    <div class="container" style="max-width:760px;">
+
+      <div class="section-header reveal">
+        <p class="section-eyebrow">Orders & Shipping</p>
+        <h2 class="section-title" style="font-size:32px;">How can we help?</h2>
+        <div class="section-line"></div>
+      </div>
+
+      <div id="faq-list">
+        <!-- Orders -->
+        <div class="faq-item reveal">
+          <div class="faq-question" onclick="toggleFaq(this)">
+            How do I place an order?
+            <span class="faq-icon">+</span>
+          </div>
+          <div class="faq-answer">Browse our collections, select your size, and click "Add to Cart." Once you're ready, head to checkout, fill in your shipping details, and pay securely via Paystack. You'll receive an order confirmation immediately.</div>
+        </div>
+
+        <div class="faq-item reveal">
+          <div class="faq-question" onclick="toggleFaq(this)">
+            How long does shipping take?
+            <span class="faq-icon">+</span>
+          </div>
+          <div class="faq-answer">Standard delivery takes 3–7 business days nationwide. Express delivery takes 1–2 business days. Orders above ₦50,000 qualify for free standard shipping.</div>
+        </div>
+
+        <div class="faq-item reveal">
+          <div class="faq-question" onclick="toggleFaq(this)">
+            Can I track my order?
+            <span class="faq-icon">+</span>
+          </div>
+          <div class="faq-answer">Yes! Visit our <a href="/pages/track.html" style="color:var(--gold);">Order Tracking</a> page and enter your Order ID. You can also track from your account dashboard under "My Orders."</div>
+        </div>
+
+        <div class="faq-item reveal">
+          <div class="faq-question" onclick="toggleFaq(this)">
+            What payment methods do you accept?
+            <span class="faq-icon">+</span>
+          </div>
+          <div class="faq-answer">We accept all major debit and credit cards, bank transfers, and USSD via Paystack — Nigeria's most trusted payment gateway. All transactions are 256-bit SSL encrypted.</div>
+        </div>
+
+        <div class="faq-item reveal">
+          <div class="faq-question" onclick="toggleFaq(this)">
+            What is your return policy?
+            <span class="faq-icon">+</span>
+          </div>
+          <div class="faq-answer">We accept returns within 14 days of delivery. Items must be unworn, unwashed, and in original packaging with tags attached. Contact us via WhatsApp or email with your order number to initiate a return.</div>
+        </div>
+
+        <div class="faq-item reveal">
+          <div class="faq-question" onclick="toggleFaq(this)">
+            Do you offer size exchanges?
+            <span class="faq-icon">+</span>
+          </div>
+          <div class="faq-answer">Yes, exchanges are available subject to stock. Contact our support team within 14 days of delivery and we'll arrange a swap. Check our size guide on each product page for accurate sizing.</div>
+        </div>
+
+        <div class="faq-item reveal">
+          <div class="faq-question" onclick="toggleFaq(this)">
+            Are your products print-on-demand or stocked?
+            <span class="faq-icon">+</span>
+          </div>
+          <div class="faq-answer">We carry both. Some products are stocked and ship same/next day. Others are made-to-order via our Printful or Printify integration, which may add 2–5 additional days to production before shipping.</div>
+        </div>
+
+        <div class="faq-item reveal">
+          <div class="faq-question" onclick="toggleFaq(this)">
+            How do I use a coupon code?
+            <span class="faq-icon">+</span>
+          </div>
+          <div class="faq-answer">On the Cart page, enter your coupon code in the "Coupon Code" field and click Apply. The discount will be automatically applied to your order total before checkout.</div>
+        </div>
+
+        <div class="faq-item reveal">
+          <div class="faq-question" onclick="toggleFaq(this)">
+            Do you ship internationally?
+            <span class="faq-icon">+</span>
+          </div>
+          <div class="faq-answer">Currently we ship within Nigeria only. International shipping is coming soon. Sign up for our newsletter to be notified when we launch in your country.</div>
+        </div>
+
+        <div class="faq-item reveal">
+          <div class="faq-question" onclick="toggleFaq(this)">
+            How do I contact support?
+            <span class="faq-icon">+</span>
+          </div>
+          <div class="faq-answer">You can reach us via WhatsApp (click the floating button on the bottom-left), email us at <a href="mailto:darkempiretech@gmail.com" style="color:var(--gold);">darkempiretech@gmail.com</a>, or use our <a href="/pages/contact.html" style="color:var(--gold);">contact form</a>. We respond within 24 hours.</div>
+        </div>
+      </div>
+
+      <!-- Still have questions -->
+      <div style="text-align:center;margin-top:64px;" class="reveal">
+        <p class="section-eyebrow">Still need help?</p>
+        <h3 style="font-family:'Cinzel',serif;font-size:28px;margin-bottom:12px;">We're here for you</h3>
+        <p style="color:var(--text-muted);margin-bottom:28px;font-size:14px;">Our support team is available 9AM – 6PM WAT, Monday to Saturday.</p>
+        <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+          <a href="https://wa.me/2348000000000" target="_blank" class="btn-gold">Chat on WhatsApp</a>
+          <a href="mailto:darkempiretech@gmail.com" class="btn-outline">Send Email</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script type="module">
+    import { initComponents } from '/components/inject.js';
+    initComponents();
+
+    window.toggleFaq = (el) => {
+      const item = el.closest('.faq-item');
+      const wasOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+      if (!wasOpen) item.classList.add('open');
+    };
+  </script>
+</body>
+</html>

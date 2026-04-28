@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Coupons — Null Fashions Admin</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+<div class="admin-layout">
+  <aside class="admin-sidebar" id="admin-sidebar"></aside>
+  <main class="admin-main">
+    <div class="admin-topbar" id="admin-topbar"></div>
+    <div class="admin-content">
+
+      <div class="admin-card">
+        <div class="admin-card-header">
+          <h3 class="admin-card-title">Coupons</h3>
+          <button class="btn-gold btn-sm" id="open-add-btn">+ Create Coupon</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Code</th><th>Type</th><th>Value</th><th>Used</th>
+                <th>Limit</th><th>Expires</th><th>Status</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="coupon-tbody">
+              <tr><td colspan="8" style="text-align:center;padding:32px;color:var(--text-muted);">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<!-- Coupon Modal -->
+<div class="modal-overlay" id="coupon-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 class="modal-title" id="modal-title">Create Coupon</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Coupon Code * <span style="font-weight:400;color:var(--text-dim)">(uppercase)</span></label>
+        <input type="text" id="cp-code" class="form-input" placeholder="NULLVIP20" style="text-transform:uppercase;">
+        <p class="form-hint">Customers enter this at checkout.</p>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+        <div class="form-group">
+          <label class="form-label">Discount Type *</label>
+          <select id="cp-type" class="form-select">
+            <option value="percentage">Percentage (%)</option>
+            <option value="fixed">Fixed Amount (₦)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Discount Value *</label>
+          <input type="number" id="cp-value" class="form-input" placeholder="e.g. 20 for 20% or 5000 for ₦5000">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Usage Limit</label>
+          <input type="number" id="cp-limit" class="form-input" placeholder="100 (leave blank for unlimited)">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Expiry Date</label>
+          <input type="date" id="cp-expiry" class="form-input">
+        </div>
+      </div>
+      <div class="form-group">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;">
+          <input type="checkbox" id="cp-active" checked style="accent-color:var(--gold);">
+          Active (customers can use this coupon)
+        </label>
+      </div>
+      <button class="btn-gold" style="width:100%;" id="save-coupon-btn">Save Coupon</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  import { initAdminLayout } from './admin-layout.js';
+  import { getAllCoupons, addCoupon, updateCoupon, deleteCoupon } from '../js/firebase-services.js';
+  import { Toast, fmt } from '../js/utils.js';
+
+  initAdminLayout('Coupons');
+
+  let allCoupons = [];
+  let editingId = null;
+
+  async function loadCoupons() {
+    const tbody = document.getElementById('coupon-tbody');
+    try {
+      allCoupons = await getAllCoupons();
+      if (!allCoupons.length) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:32px;color:var(--text-muted);">No coupons yet.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = allCoupons.map(c => {
+        const expired = c.expiresAt && new Date(c.expiresAt) < new Date();
+        return `
+          <tr>
+            <td style="font-family:'Cinzel',serif;color:var(--gold);letter-spacing:0.1em;">${c.code}</td>
+            <td style="font-size:12px;text-transform:capitalize;">${c.type}</td>
+            <td style="font-weight:700;">${c.type === 'percentage' ? c.value + '%' : fmt.price(c.value)}</td>
+            <td style="font-size:13px;">${c.usedCount || 0}</td>
+            <td style="font-size:13px;">${c.usageLimit || '∞'}</td>
+            <td style="font-size:12px;color:${expired?'#f87171':'var(--text-muted)'};">${c.expiresAt || '—'}</td>
+            <td>
+              <span style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;padding:4px 10px;border-radius:10px;${c.active && !expired ? 'background:rgba(34,197,94,0.15);color:#4ade80;' : 'background:rgba(239,68,68,0.15);color:#f87171;'}">
+                ${c.active && !expired ? '● Active' : '● Inactive'}
+              </span>
+            </td>
+            <td>
+              <div class="table-actions">
+                <button class="action-btn action-edit" onclick="openEdit('${c.id}')">Edit</button>
+                <button class="action-btn ${c.active ? 'action-delete' : 'action-edit'}" onclick="toggleActive('${c.id}',${!c.active})">${c.active ? 'Disable' : 'Enable'}</button>
+                <button class="action-btn action-delete" onclick="removeCoupon('${c.id}','${c.code}')">Del</button>
+              </div>
+            </td>
+          </tr>`;
+      }).join('');
+    } catch {
+      tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:32px;color:var(--text-muted);">Failed to load.</td></tr>`;
+    }
+  }
+
+  document.getElementById('open-add-btn').addEventListener('click', () => {
+    editingId = null;
+    document.getElementById('modal-title').textContent = 'Create Coupon';
+    clearForm();
+    document.getElementById('coupon-modal').classList.add('active');
+  });
+
+  // Auto-open if URL has ?action=add
+  if (new URLSearchParams(location.search).get('action') === 'add') {
+    setTimeout(() => document.getElementById('open-add-btn').click(), 500);
+  }
+
+  window.closeModal = () => {
+    document.getElementById('coupon-modal').classList.remove('active');
+    editingId = null;
+  };
+
+  document.getElementById('coupon-modal').addEventListener('click', e => {
+    if (e.target === document.getElementById('coupon-modal')) closeModal();
+  });
+
+  // Force uppercase on code input
+  document.getElementById('cp-code').addEventListener('input', function() {
+    this.value = this.value.toUpperCase();
+  });
+
+  function clearForm() {
+    document.getElementById('cp-code').value = '';
+    document.getElementById('cp-type').value = 'percentage';
+    document.getElementById('cp-value').value = '';
+    document.getElementById('cp-limit').value = '';
+    document.getElementById('cp-expiry').value = '';
+    document.getElementById('cp-active').checked = true;
+  }
+
+  window.openEdit = (id) => {
+    const c = allCoupons.find(x => x.id === id);
+    if (!c) return;
+    editingId = id;
+    document.getElementById('modal-title').textContent = 'Edit Coupon';
+    document.getElementById('cp-code').value = c.code || '';
+    document.getElementById('cp-type').value = c.type || 'percentage';
+    document.getElementById('cp-value').value = c.value || '';
+    document.getElementById('cp-limit').value = c.usageLimit || '';
+    document.getElementById('cp-expiry').value = c.expiresAt || '';
+    document.getElementById('cp-active').checked = !!c.active;
+    document.getElementById('coupon-modal').classList.add('active');
+  };
+
+  window.toggleActive = async (id, active) => {
+    try {
+      await updateCoupon(id, { active });
+      Toast.show(active ? 'Coupon enabled' : 'Coupon disabled', 'success');
+      loadCoupons();
+    } catch { Toast.show('Update failed', 'error'); }
+  };
+
+  window.removeCoupon = async (id, code) => {
+    if (!confirm(`Delete coupon "${code}"?`)) return;
+    try {
+      await deleteCoupon(id);
+      Toast.show('Coupon deleted', 'success');
+      loadCoupons();
+    } catch { Toast.show('Delete failed', 'error'); }
+  };
+
+  document.getElementById('save-coupon-btn').addEventListener('click', async () => {
+    const code = document.getElementById('cp-code').value.trim().toUpperCase();
+    const type = document.getElementById('cp-type').value;
+    const value = parseFloat(document.getElementById('cp-value').value);
+    const usageLimit = parseInt(document.getElementById('cp-limit').value) || null;
+    const expiresAt = document.getElementById('cp-expiry').value || null;
+    const active = document.getElementById('cp-active').checked;
+
+    if (!code) { Toast.show('Coupon code is required', 'error'); return; }
+    if (!value || value <= 0) { Toast.show('Enter a valid discount value', 'error'); return; }
+    if (type === 'percentage' && value > 100) { Toast.show('Percentage cannot exceed 100', 'error'); return; }
+
+    const btn = document.getElementById('save-coupon-btn');
+    btn.textContent = 'Saving…'; btn.disabled = true;
+
+    const data = { code, type, value, usageLimit, expiresAt, active };
+    try {
+      if (editingId) {
+        await updateCoupon(editingId, data);
+        Toast.show('Coupon updated!', 'success');
+      } else {
+        await addCoupon(data);
+        Toast.show('Coupon created!', 'success');
+      }
+      closeModal();
+      loadCoupons();
+    } catch(e) {
+      Toast.show('Save failed', 'error');
+    }
+    btn.textContent = 'Save Coupon'; btn.disabled = false;
+  });
+
+  loadCoupons();
+</script>
+</body>
+</html>

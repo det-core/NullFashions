@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shop — Null Fashions</title>
+  <meta name="description" content="Shop all premium Null Fashions streetwear. Hoodies, tees, joggers, caps and accessories.">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/main.css">
+  <style>
+    .shop-layout {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 32px;
+      align-items: start;
+    }
+    @media (max-width: 1024px) {
+      .shop-layout { grid-template-columns: 1fr; }
+      .filter-sidebar { display: none; }
+      .filter-sidebar.mobile-open { display: block; }
+    }
+    .price-range-wrap { display: flex; flex-direction: column; gap: 8px; }
+    .price-range { width: 100%; accent-color: var(--gold); }
+    .price-display { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-muted); }
+    .sort-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 24px; flex-wrap: wrap; gap: 12px;
+    }
+    .results-count { font-size: 13px; color: var(--text-muted); }
+    .sort-select {
+      background: var(--bg-card); border: 1px solid var(--border);
+      color: var(--text); padding: 8px 32px 8px 14px;
+      border-radius: 4px; font-size: 13px; cursor: pointer; outline: none;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23888' d='M8 11L2 5h12z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 10px center; background-size: 10px;
+      transition: border-color 0.2s;
+    }
+    .sort-select:focus { border-color: var(--gold); }
+    .filter-toggle-btn {
+      display: none;
+      align-items: center; gap: 8px;
+      padding: 8px 16px;
+      border: 1px solid var(--border); border-radius: 4px;
+      font-size: 12px; font-weight: 600; letter-spacing: 0.08em;
+      color: var(--text-muted); cursor: pointer;
+      transition: all 0.2s;
+    }
+    .filter-toggle-btn:hover { border-color: var(--gold); color: var(--gold); }
+    @media (max-width: 1024px) { .filter-toggle-btn { display: flex; } }
+  </style>
+</head>
+<body>
+  <div class="page-hero">
+    <div class="container">
+      <div class="breadcrumb" style="justify-content:center;">
+        <a href="/index.html">Home</a>
+        <span class="breadcrumb-sep">›</span>
+        <span class="breadcrumb-current">Shop</span>
+      </div>
+      <h1 class="page-hero-title" id="page-title">All Products</h1>
+      <p class="page-hero-sub" id="page-sub">Premium streetwear. Zero Limits.</p>
+    </div>
+  </div>
+
+  <section>
+    <div class="container">
+      <div class="sort-bar">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <button class="filter-toggle-btn" id="filter-toggle-btn">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="16" y2="12"/><line x1="4" y1="18" x2="12" y2="18"/></svg>
+            Filters
+          </button>
+          <span class="results-count" id="results-count">Loading…</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <label style="font-size:12px;color:var(--text-muted);">Sort by:</label>
+          <select class="sort-select" id="sort-select">
+            <option value="newest">Newest First</option>
+            <option value="price_asc">Price: Low to High</option>
+            <option value="price_desc">Price: High to Low</option>
+            <option value="popular">Most Popular</option>
+            <option value="name">Name A-Z</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="shop-layout">
+        <!-- ── Sidebar Filters ── -->
+        <aside class="filter-sidebar" id="filter-sidebar">
+          <div class="filter-title">Filters</div>
+
+          <!-- Categories -->
+          <div class="filter-group">
+            <p class="filter-group-title">Category</p>
+            <div id="category-filters">
+              <label class="filter-checkbox"><input type="checkbox" value="hoodies"> Hoodies</label>
+              <label class="filter-checkbox"><input type="checkbox" value="tees"> Tees</label>
+              <label class="filter-checkbox"><input type="checkbox" value="joggers"> Joggers</label>
+              <label class="filter-checkbox"><input type="checkbox" value="caps"> Caps</label>
+              <label class="filter-checkbox"><input type="checkbox" value="accessories"> Accessories</label>
+            </div>
+          </div>
+
+          <!-- Price Range -->
+          <div class="filter-group">
+            <p class="filter-group-title">Price Range</p>
+            <div class="price-range-wrap">
+              <input type="range" class="price-range" id="max-price" min="0" max="200000" value="200000" step="500">
+              <div class="price-display">
+                <span>₦0</span>
+                <span id="price-display-val">₦200,000</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tags -->
+          <div class="filter-group">
+            <p class="filter-group-title">Tags</p>
+            <label class="filter-checkbox"><input type="checkbox" id="filter-new"> New Arrivals</label>
+            <label class="filter-checkbox"><input type="checkbox" id="filter-bestseller"> Best Sellers</label>
+            <label class="filter-checkbox"><input type="checkbox" id="filter-sale"> On Sale</label>
+            <label class="filter-checkbox"><input type="checkbox" id="filter-limited"> Limited Drop</label>
+          </div>
+
+          <!-- Sizes -->
+          <div class="filter-group">
+            <p class="filter-group-title">Sizes</p>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="size-btn" onclick="this.classList.toggle('active')">XS</button>
+              <button class="size-btn" onclick="this.classList.toggle('active')">S</button>
+              <button class="size-btn" onclick="this.classList.toggle('active')">M</button>
+              <button class="size-btn" onclick="this.classList.toggle('active')">L</button>
+              <button class="size-btn" onclick="this.classList.toggle('active')">XL</button>
+              <button class="size-btn" onclick="this.classList.toggle('active')">XXL</button>
+            </div>
+          </div>
+
+          <button class="btn-gold" style="width:100%;margin-top:8px;" id="apply-filters-btn">Apply Filters</button>
+          <button class="btn-outline" style="width:100%;margin-top:8px;" id="clear-filters-btn">Clear All</button>
+        </aside>
+
+        <!-- ── Products ── -->
+        <div>
+          <div class="products-grid" id="shop-grid"></div>
+          <div class="pagination" id="pagination"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script type="module">
+    import { initComponents } from '/components/inject.js';
+    import { getProducts, getCategories } from '/js/firebase-services.js';
+    import { Skeleton, Toast, fmt, renderStars, Cart } from '/js/utils.js';
+
+    initComponents();
+
+    const PAGE_SIZE = 12;
+    let allProducts = [];
+    let filtered = [];
+    let currentPage = 1;
+
+    // Parse URL params
+    const params = new URLSearchParams(location.search);
+    const urlCat = params.get('cat');
+    const urlFilter = params.get('filter');
+    const urlDrop = params.get('drop');
+
+    if (urlCat) {
+      document.getElementById('page-title').textContent = capitalize(urlCat);
+      document.getElementById('page-sub').textContent = `Browse our ${urlCat} collection.`;
+      const cb = document.querySelector(`[value="${urlCat}"]`);
+      if (cb) { cb.checked = true; }
+    }
+    if (urlFilter === 'new') { document.getElementById('filter-new').checked = true; }
+    if (urlFilter === 'bestseller') { document.getElementById('filter-bestseller').checked = true; }
+
+    function capitalize(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+    // ── Product Card ──────────────────────────────────────
+    function buildCard(p) {
+      const badges = [
+        p.newlyAdded ? `<span class="badge badge-new">New</span>` : '',
+        p.bestSeller ? `<span class="badge badge-hot">Hot</span>` : '',
+        p.limitedDrop ? `<span class="badge badge-limited">Limited</span>` : '',
+        p.oldPrice ? `<span class="badge badge-sale">Sale</span>` : '',
+      ].filter(Boolean).join('');
+      return `
+        <div class="product-card" onclick="location.href='/pages/product.html?id=${p.id}'">
+          <div class="product-card-img">
+            <img src="${p.image}" alt="${p.name}" loading="lazy" onerror="this.src='https://via.placeholder.com/400x500/111111/D4AF37?text=NF'">
+            <div class="product-badges">${badges}</div>
+            <button class="wishlist-btn" onclick="event.stopPropagation();">♡</button>
+            <div class="product-card-overlay">
+              <button class="btn-gold btn-sm" onclick="event.stopPropagation();quickAdd('${p.id}')">Quick Add</button>
+            </div>
+          </div>
+          <div class="product-card-body">
+            <p class="product-category">${p.category || 'Apparel'}</p>
+            <p class="product-name">${p.name}</p>
+            <div class="product-prices">
+              <span class="product-price">${fmt.price(p.price)}</span>
+              ${p.oldPrice ? `<span class="product-old-price">${fmt.price(p.oldPrice)}</span>` : ''}
+            </div>
+            ${p.stock <= 5 && p.stock > 0 ? `<p style="font-size:11px;color:#f97316;margin-top:4px;">Only ${p.stock} left</p>` : ''}
+          </div>
+        </div>`;
+    }
+
+    // ── Render Page ───────────────────────────────────────
+    function renderPage() {
+      const grid = document.getElementById('shop-grid');
+      const start = (currentPage - 1) * PAGE_SIZE;
+      const page = filtered.slice(start, start + PAGE_SIZE);
+      document.getElementById('results-count').textContent = `${filtered.length} products`;
+
+      if (!page.length) {
+        grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
+          <div class="empty-state-icon">◆</div>
+          <h3>No Products Found</h3>
+          <p>Try adjusting your filters.</p>
+          <button class="btn-outline btn-sm" onclick="clearFilters()">Clear Filters</button>
+        </div>`;
+        document.getElementById('pagination').innerHTML = '';
+        return;
+      }
+
+      grid.innerHTML = page.map(buildCard).join('');
+      grid.querySelectorAll('.product-card').forEach((c, i) => {
+        c.style.opacity = '0';
+        c.style.transform = 'translateY(20px)';
+        setTimeout(() => {
+          c.style.transition = 'opacity 0.4s, transform 0.4s';
+          c.style.opacity = '1';
+          c.style.transform = 'translateY(0)';
+        }, i * 60);
+      });
+
+      renderPagination();
+    }
+
+    // ── Pagination ────────────────────────────────────────
+    function renderPagination() {
+      const total = Math.ceil(filtered.length / PAGE_SIZE);
+      const pag = document.getElementById('pagination');
+      if (total <= 1) { pag.innerHTML = ''; return; }
+      const pages = [];
+      for (let i = 1; i <= total; i++) {
+        pages.push(`<button class="page-btn ${i === currentPage ? 'active' : ''}" onclick="goPage(${i})">${i}</button>`);
+      }
+      pag.innerHTML = `
+        <button class="page-btn" onclick="goPage(${currentPage - 1})" ${currentPage === 1 ? 'disabled style="opacity:0.3"' : ''}>&lsaquo;</button>
+        ${pages.join('')}
+        <button class="page-btn" onclick="goPage(${currentPage + 1})" ${currentPage === total ? 'disabled style="opacity:0.3"' : ''}>&rsaquo;</button>`;
+    }
+
+    window.goPage = (p) => {
+      const total = Math.ceil(filtered.length / PAGE_SIZE);
+      if (p < 1 || p > total) return;
+      currentPage = p;
+      renderPage();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    // ── Filter & Sort ─────────────────────────────────────
+    function applyFilters() {
+      const checkedCats = [...document.querySelectorAll('#category-filters input:checked')].map(c => c.value);
+      const maxPrice = parseInt(document.getElementById('max-price').value);
+      const onlyNew = document.getElementById('filter-new').checked;
+      const onlyBS = document.getElementById('filter-bestseller').checked;
+      const onlySale = document.getElementById('filter-sale').checked;
+      const onlyLimited = document.getElementById('filter-limited').checked;
+
+      let results = [...allProducts];
+      if (checkedCats.length) results = results.filter(p => checkedCats.includes(p.category?.toLowerCase()));
+      results = results.filter(p => p.price <= maxPrice);
+      if (onlyNew) results = results.filter(p => p.newlyAdded);
+      if (onlyBS) results = results.filter(p => p.bestSeller);
+      if (onlySale) results = results.filter(p => p.oldPrice);
+      if (onlyLimited) results = results.filter(p => p.limitedDrop);
+
+      const sort = document.getElementById('sort-select').value;
+      if (sort === 'price_asc') results.sort((a, b) => a.price - b.price);
+      else if (sort === 'price_desc') results.sort((a, b) => b.price - a.price);
+      else if (sort === 'popular') results.sort((a, b) => (b.sales || 0) - (a.sales || 0));
+      else if (sort === 'name') results.sort((a, b) => a.name.localeCompare(b.name));
+      else results.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+
+      filtered = results;
+      currentPage = 1;
+      renderPage();
+    }
+
+    window.clearFilters = () => {
+      document.querySelectorAll('#filter-sidebar input[type=checkbox]').forEach(c => c.checked = false);
+      document.getElementById('max-price').value = 200000;
+      document.getElementById('price-display-val').textContent = '₦200,000';
+      applyFilters();
+    };
+
+    // ── Price Slider ──────────────────────────────────────
+    document.getElementById('max-price').addEventListener('input', function() {
+      document.getElementById('price-display-val').textContent = `₦${parseInt(this.value).toLocaleString()}`;
+    });
+
+    document.getElementById('apply-filters-btn').addEventListener('click', applyFilters);
+    document.getElementById('clear-filters-btn').addEventListener('click', clearFilters);
+    document.getElementById('sort-select').addEventListener('change', applyFilters);
+
+    // ── Mobile Filter Toggle ──────────────────────────────
+    document.getElementById('filter-toggle-btn').addEventListener('click', () => {
+      document.getElementById('filter-sidebar').classList.toggle('mobile-open');
+    });
+
+    // ── Quick Add ─────────────────────────────────────────
+    window.quickAdd = async (id) => {
+      const p = allProducts.find(x => x.id === id);
+      if (p) { Cart.add(p, (p.sizes || ['M'])[0]); }
+    };
+
+    // ── Load All Products ─────────────────────────────────
+    async function loadAll() {
+      const grid = document.getElementById('shop-grid');
+      Skeleton.show(grid, 12);
+      try {
+        allProducts = await getProducts({ limitCount: 200 });
+        applyFilters();
+      } catch (e) {
+        console.error(e);
+        grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="empty-state-icon">◆</div><h3>Could not load products</h3><p>Please check your connection.</p></div>`;
+      }
+    }
+
+    loadAll();
+
+    // ── Load Dynamic Category Filters ────────────────────
+    getCategories().then(cats => {
+      if (!cats.length) return;
+      document.getElementById('category-filters').innerHTML = cats.map(c =>
+        `<label class="filter-checkbox"><input type="checkbox" value="${c.slug || c.id}" ${urlCat === (c.slug || c.id) ? 'checked' : ''}> ${c.name}</label>`
+      ).join('');
+    }).catch(() => {});
+  </script>
+</body>
+</html>

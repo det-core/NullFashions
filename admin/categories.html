@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Categories — Null Fashions Admin</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+<div class="admin-layout">
+  <aside class="admin-sidebar" id="admin-sidebar"></aside>
+  <main class="admin-main">
+    <div class="admin-topbar" id="admin-topbar"></div>
+    <div class="admin-content">
+
+      <div class="admin-card">
+        <div class="admin-card-header">
+          <h3 class="admin-card-title">Categories</h3>
+          <button class="btn-gold btn-sm" id="open-add-btn">+ Add Category</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Image</th><th>Name</th><th>Slug</th><th>Order</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="cat-tbody">
+              <tr><td colspan="5" style="text-align:center;padding:32px;color:var(--text-muted);">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<!-- Category Modal -->
+<div class="modal-overlay" id="cat-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 class="modal-title" id="modal-title">Add Category</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Category Name *</label>
+        <input type="text" id="c-name" class="form-input" placeholder="Hoodies">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Slug * <span style="font-weight:400;color:var(--text-dim)">(URL-friendly, lowercase)</span></label>
+        <input type="text" id="c-slug" class="form-input" placeholder="hoodies">
+        <p class="form-hint">e.g. "hoodies", "tees", "limited-drops"</p>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Category Image URL</label>
+        <input type="url" id="c-image" class="form-input" placeholder="https://images.unsplash.com/…" oninput="previewCatImg(this.value)">
+        <img id="cat-img-preview" style="width:80px;height:100px;object-fit:cover;border-radius:4px;border:1px solid var(--border);margin-top:8px;display:none;">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Display Order</label>
+        <input type="number" id="c-order" class="form-input" placeholder="1" value="1">
+      </div>
+      <button class="btn-gold" style="width:100%;" id="save-cat-btn">Save Category</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  import { initAdminLayout } from './admin-layout.js';
+  import { getCategories, addCategory, updateCategory, deleteCategory } from '../js/firebase-services.js';
+  import { Toast } from '../js/utils.js';
+
+  initAdminLayout('Categories');
+
+  let allCats = [];
+  let editingId = null;
+
+  async function loadCategories() {
+    const tbody = document.getElementById('cat-tbody');
+    try {
+      allCats = await getCategories();
+      if (!allCats.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:32px;color:var(--text-muted);">No categories yet. Add your first category!</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = allCats.map(c => `
+        <tr>
+          <td>
+            <img src="${c.image || 'https://via.placeholder.com/44x54/111111/D4AF37?text='+c.name}"
+              style="width:44px;height:54px;object-fit:cover;border-radius:3px;border:1px solid var(--border);"
+              onerror="this.src='https://via.placeholder.com/44x54/111111/D4AF37?text=NF'">
+          </td>
+          <td style="font-family:'Cinzel',serif;font-size:14px;">${c.name}</td>
+          <td style="font-size:12px;color:var(--text-muted);">${c.slug || c.id}</td>
+          <td style="font-size:13px;">${c.order || 0}</td>
+          <td>
+            <div class="table-actions">
+              <button class="action-btn action-edit" onclick="openEdit('${c.id}')">Edit</button>
+              <button class="action-btn action-delete" onclick="deleteCat('${c.id}','${c.name.replace(/'/g,"\\'")}')">Delete</button>
+            </div>
+          </td>
+        </tr>`).join('');
+    } catch(e) {
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:32px;color:var(--text-muted);">Failed to load.</td></tr>`;
+    }
+  }
+
+  document.getElementById('open-add-btn').addEventListener('click', () => {
+    editingId = null;
+    document.getElementById('modal-title').textContent = 'Add Category';
+    clearForm();
+    document.getElementById('cat-modal').classList.add('active');
+  });
+
+  window.closeModal = () => {
+    document.getElementById('cat-modal').classList.remove('active');
+    editingId = null;
+  };
+
+  document.getElementById('cat-modal').addEventListener('click', e => {
+    if (e.target === document.getElementById('cat-modal')) closeModal();
+  });
+
+  window.previewCatImg = (url) => {
+    const img = document.getElementById('cat-img-preview');
+    if (url) { img.src = url; img.style.display = 'block'; }
+    else img.style.display = 'none';
+  };
+
+  function clearForm() {
+    document.getElementById('c-name').value = '';
+    document.getElementById('c-slug').value = '';
+    document.getElementById('c-image').value = '';
+    document.getElementById('c-order').value = '1';
+    document.getElementById('cat-img-preview').style.display = 'none';
+  }
+
+  // Auto-generate slug from name
+  document.getElementById('c-name').addEventListener('input', function() {
+    if (!editingId) {
+      document.getElementById('c-slug').value = this.value.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
+    }
+  });
+
+  window.openEdit = (id) => {
+    const c = allCats.find(x => x.id === id);
+    if (!c) return;
+    editingId = id;
+    document.getElementById('modal-title').textContent = 'Edit Category';
+    document.getElementById('c-name').value = c.name || '';
+    document.getElementById('c-slug').value = c.slug || c.id || '';
+    document.getElementById('c-image').value = c.image || '';
+    document.getElementById('c-order').value = c.order || 1;
+    previewCatImg(c.image);
+    document.getElementById('cat-modal').classList.add('active');
+  };
+
+  window.deleteCat = async (id, name) => {
+    if (!confirm(`Delete category "${name}"?`)) return;
+    try {
+      await deleteCategory(id);
+      Toast.show('Category deleted', 'success');
+      loadCategories();
+    } catch { Toast.show('Delete failed', 'error'); }
+  };
+
+  document.getElementById('save-cat-btn').addEventListener('click', async () => {
+    const name = document.getElementById('c-name').value.trim();
+    const slug = document.getElementById('c-slug').value.trim().toLowerCase();
+    const image = document.getElementById('c-image').value.trim();
+    const order = parseInt(document.getElementById('c-order').value) || 1;
+
+    if (!name || !slug) { Toast.show('Name and Slug are required', 'error'); return; }
+
+    const btn = document.getElementById('save-cat-btn');
+    btn.textContent = 'Saving…'; btn.disabled = true;
+
+    try {
+      const data = { name, slug, image, order };
+      if (editingId) {
+        await updateCategory(editingId, data);
+        Toast.show('Category updated!', 'success');
+      } else {
+        await addCategory(data);
+        Toast.show('Category added!', 'success');
+      }
+      closeModal();
+      loadCategories();
+    } catch(e) {
+      Toast.show('Save failed', 'error');
+    }
+    btn.textContent = 'Save Category'; btn.disabled = false;
+  });
+
+  loadCategories();
+</script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wishlist — Null Fashions</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+  <div class="page-hero">
+    <div class="container">
+      <h1 class="page-hero-title">Wishlist</h1>
+      <p class="page-hero-sub">Products you love, saved for later.</p>
+    </div>
+  </div>
+  <section>
+    <div class="container">
+      <div class="products-grid" id="wish-grid">
+        <div class="empty-state" style="grid-column:1/-1"><div class="empty-state-icon">♡</div><p>Loading…</p></div>
+      </div>
+    </div>
+  </section>
+  <script type="module">
+    import { initComponents } from '/components/inject.js';
+    import { onAuthChange, getUserDoc, getProduct, toggleWishlist } from '/js/firebase-services.js';
+    import { Cart, Toast, fmt } from '/js/utils.js';
+    initComponents();
+    onAuthChange(async (user) => {
+      if (!user) { window.location.href = '/pages/login.html?redirect=/pages/wishlist.html'; return; }
+      const doc = await getUserDoc(user.uid);
+      const ids = doc?.wishlist || [];
+      const grid = document.getElementById('wish-grid');
+      if (!ids.length) {
+        grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="empty-state-icon">♡</div><h3>Your wishlist is empty</h3><p>Heart products you love while browsing.</p><a href="/pages/shop.html" class="btn-gold" style="margin-top:16px;display:inline-flex;">Browse Shop</a></div>`;
+        return;
+      }
+      const products = (await Promise.all(ids.map(id => getProduct(id)))).filter(Boolean);
+      grid.innerHTML = products.map(p => `
+        <div class="product-card" onclick="location.href='/pages/product.html?id=${p.id}'">
+          <div class="product-card-img">
+            <img src="${p.image}" alt="${p.name}" loading="lazy" onerror="this.src='https://via.placeholder.com/400x500/111111/D4AF37?text=NF'">
+            <button class="wishlist-btn active" onclick="event.stopPropagation();removeWish('${p.id}',this,'${user.uid}')">♥</button>
+            <div class="product-card-overlay">
+              <button class="btn-gold btn-sm" onclick="event.stopPropagation();quickAdd('${p.id}')">Quick Add</button>
+            </div>
+          </div>
+          <div class="product-card-body">
+            <p class="product-category">${p.category || ''}</p>
+            <p class="product-name">${p.name}</p>
+            <div class="product-prices"><span class="product-price">${fmt.price(p.price)}</span></div>
+          </div>
+        </div>`).join('');
+    });
+    window.removeWish = async (id, btn, uid) => {
+      await toggleWishlist(uid, id);
+      btn.closest('.product-card').style.opacity = '0';
+      setTimeout(() => btn.closest('.product-card').remove(), 300);
+      Toast.show('Removed from wishlist', 'info');
+    };
+    window.quickAdd = async (id) => {
+      const { getProduct } = await import('/js/firebase-services.js');
+      const p = await getProduct(id);
+      if (p) Cart.add(p, (p.sizes||['M'])[0]);
+    };
+  </script>
+</body>
+</html>

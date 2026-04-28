@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Track Order — Null Fashions</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/main.css">
+  <style>
+    .track-steps { display: flex; justify-content: space-between; position: relative; margin: 48px 0; }
+    .track-steps::before {
+      content: ''; position: absolute;
+      top: 20px; left: 40px; right: 40px; height: 2px;
+      background: var(--border);
+    }
+    .track-step { display: flex; flex-direction: column; align-items: center; gap: 10px; z-index: 1; flex: 1; }
+    .track-dot {
+      width: 40px; height: 40px; border-radius: 50%;
+      border: 2px solid var(--border);
+      background: var(--bg-card);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; color: var(--text-dim);
+      transition: all 0.3s;
+    }
+    .track-dot.done { border-color: #22c55e; background: rgba(34,197,94,0.1); color: #4ade80; }
+    .track-dot.current { border-color: var(--gold); background: rgba(212,175,55,0.1); color: var(--gold); animation: goldGlow 2s ease-in-out infinite; }
+    .track-step-label { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-dim); text-align: center; }
+    .track-step.done .track-step-label { color: #4ade80; }
+    .track-step.current .track-step-label { color: var(--gold); font-weight: 700; }
+    .track-progress-bar {
+      height: 2px; background: var(--border);
+      position: absolute; top: 20px; left: 40px; right: 40px;
+      z-index: 0;
+    }
+    .track-progress-fill {
+      height: 100%; background: linear-gradient(90deg, #22c55e, var(--gold));
+      transition: width 1s ease;
+    }
+    @media (max-width: 600px) {
+      .track-steps { flex-direction: column; align-items: flex-start; gap: 0; }
+      .track-steps::before { display: none; }
+      .track-step { flex-direction: row; gap: 16px; padding: 12px 0; }
+      .track-progress-bar { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-hero">
+    <div class="container">
+      <h1 class="page-hero-title">Track Order</h1>
+      <p class="page-hero-sub">Real-time order status updates</p>
+    </div>
+  </div>
+
+  <section>
+    <div class="container" style="max-width:800px;">
+      <!-- Search Box -->
+      <div class="admin-card" style="margin-bottom:28px;">
+        <div class="admin-card-body">
+          <p style="font-size:13px;color:var(--text-muted);margin-bottom:16px;">Enter your Order ID to track your shipment:</p>
+          <div style="display:flex;gap:0;">
+            <input type="text" id="track-input" class="form-input" placeholder="e.g. NF-1234567890" style="border-radius:4px 0 0 4px;border-right:none;text-transform:uppercase;">
+            <button class="btn-gold" id="track-btn" style="border-radius:0 4px 4px 0;padding:12px 24px;font-size:11px;">Track</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Order Details -->
+      <div id="track-result" style="display:none;">
+        <div class="admin-card">
+          <div class="admin-card-header">
+            <div>
+              <h3 class="admin-card-title" id="track-invoice">Order #</h3>
+              <p id="track-date" style="font-size:12px;color:var(--text-muted);margin-top:4px;"></p>
+            </div>
+            <span class="status-badge" id="track-status-badge">—</span>
+          </div>
+          <div class="admin-card-body">
+
+            <!-- Progress Steps -->
+            <div style="position:relative;">
+              <div class="track-progress-bar"><div class="track-progress-fill" id="track-progress"></div></div>
+              <div class="track-steps" id="track-steps">
+                <div class="track-step" data-status="pending">
+                  <div class="track-dot">🕐</div>
+                  <span class="track-step-label">Pending</span>
+                </div>
+                <div class="track-step" data-status="paid">
+                  <div class="track-dot">💳</div>
+                  <span class="track-step-label">Paid</span>
+                </div>
+                <div class="track-step" data-status="processing">
+                  <div class="track-dot">⚙</div>
+                  <span class="track-step-label">Processing</span>
+                </div>
+                <div class="track-step" data-status="shipped">
+                  <div class="track-dot">📦</div>
+                  <span class="track-step-label">Shipped</span>
+                </div>
+                <div class="track-step" data-status="delivered">
+                  <div class="track-dot">✓</div>
+                  <span class="track-step-label">Delivered</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Timeline -->
+            <div style="margin-top:32px;padding-top:28px;border-top:1px solid var(--border);">
+              <h4 style="font-family:'Cinzel',serif;font-size:14px;margin-bottom:20px;">Order Timeline</h4>
+              <div class="order-timeline" id="order-timeline"></div>
+            </div>
+
+            <!-- Order Items -->
+            <div style="margin-top:28px;padding-top:28px;border-top:1px solid var(--border);">
+              <h4 style="font-family:'Cinzel',serif;font-size:14px;margin-bottom:16px;">Items Ordered</h4>
+              <div id="track-items"></div>
+            </div>
+
+            <!-- Shipping Info -->
+            <div style="margin-top:28px;padding-top:28px;border-top:1px solid var(--border);">
+              <h4 style="font-family:'Cinzel',serif;font-size:14px;margin-bottom:16px;">Shipping Details</h4>
+              <div id="track-shipping" style="font-size:13px;color:var(--text-muted);line-height:1.8;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Error -->
+      <div id="track-error" style="display:none;">
+        <div class="empty-state">
+          <div class="empty-state-icon">🔍</div>
+          <h3>Order Not Found</h3>
+          <p>Check your order ID and try again. It should look like: NF-XXXXXXXX</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script type="module">
+    import { initComponents } from '/components/inject.js';
+    import { getOrder } from '/js/firebase-services.js';
+    import { Toast, fmt } from '/js/utils.js';
+
+    initComponents();
+
+    const STATUS_ORDER = ['pending', 'paid', 'processing', 'shipped', 'delivered'];
+    const STATUS_ICONS = { pending: '🕐', paid: '💳', processing: '⚙', shipped: '📦', delivered: '✓' };
+    const STATUS_LABELS = { pending: 'Order Placed', paid: 'Payment Confirmed', processing: 'Being Prepared', shipped: 'Out for Delivery', delivered: 'Delivered' };
+
+    // Pre-fill from URL
+    const params = new URLSearchParams(location.search);
+    if (params.get('id')) {
+      document.getElementById('track-input').value = params.get('id');
+      trackOrder(params.get('id'));
+    }
+
+    document.getElementById('track-btn').addEventListener('click', () => {
+      const id = document.getElementById('track-input').value.trim();
+      if (!id) { Toast.show('Enter an order ID', 'error'); return; }
+      trackOrder(id);
+    });
+
+    document.getElementById('track-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') document.getElementById('track-btn').click();
+    });
+
+    async function trackOrder(id) {
+      const btn = document.getElementById('track-btn');
+      btn.textContent = 'Tracking…'; btn.disabled = true;
+      document.getElementById('track-result').style.display = 'none';
+      document.getElementById('track-error').style.display = 'none';
+
+      try {
+        const order = await getOrder(id);
+        if (!order) throw new Error('Not found');
+
+        renderTrackResult(order);
+        document.getElementById('track-result').style.display = 'block';
+      } catch {
+        document.getElementById('track-error').style.display = 'block';
+      }
+      btn.textContent = 'Track'; btn.disabled = false;
+    }
+
+    function renderTrackResult(order) {
+      const statusIdx = STATUS_ORDER.indexOf(order.status);
+      const progressPct = statusIdx >= 0 ? (statusIdx / (STATUS_ORDER.length - 1)) * 100 : 0;
+
+      document.getElementById('track-invoice').textContent = `Order ${order.invoiceNumber || order.id.slice(0,12).toUpperCase()}`;
+      document.getElementById('track-date').textContent = `Placed ${fmt.date(order.createdAt)}`;
+      const badge = document.getElementById('track-status-badge');
+      badge.textContent = capitalize(order.status);
+      badge.className = `status-badge status-${order.status}`;
+      document.getElementById('track-progress').style.width = `${progressPct}%`;
+
+      // Steps
+      document.querySelectorAll('.track-step').forEach((step) => {
+        const s = step.dataset.status;
+        const sIdx = STATUS_ORDER.indexOf(s);
+        step.classList.remove('done', 'current');
+        const dot = step.querySelector('.track-dot');
+        dot.classList.remove('done', 'current');
+        if (sIdx < statusIdx) { step.classList.add('done'); dot.classList.add('done'); dot.textContent = '✓'; }
+        else if (sIdx === statusIdx) { step.classList.add('current'); dot.classList.add('current'); dot.textContent = STATUS_ICONS[s]; }
+        else { dot.textContent = STATUS_ICONS[s]; }
+      });
+
+      // Timeline
+      const timeline = document.getElementById('order-timeline');
+      const milestones = STATUS_ORDER.slice(0, statusIdx + 1).reverse();
+      timeline.innerHTML = milestones.map((s, i) => `
+        <div class="timeline-item">
+          <div class="timeline-dot ${i === 0 ? 'current' : 'done'}">${i === 0 ? STATUS_ICONS[s] : '✓'}</div>
+          <div>
+            <p style="font-weight:600;font-size:13px;margin-bottom:2px;">${STATUS_LABELS[s]}</p>
+            <p style="font-size:12px;color:var(--text-muted);">${i === 0 ? 'Current status' : 'Completed'}</p>
+          </div>
+        </div>`).join('');
+
+      // Items
+      const items = document.getElementById('track-items');
+      items.innerHTML = (order.items || []).map(item => `
+        <div style="display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);">
+          <img src="${item.image}" alt="${item.name}" style="width:50px;height:62px;object-fit:cover;border-radius:4px;border:1px solid var(--border);" onerror="this.src='https://via.placeholder.com/50x62/111111/D4AF37?text=NF'">
+          <div style="flex:1;">
+            <p style="font-size:13px;font-family:'Cinzel',serif;">${item.name}</p>
+            <p style="font-size:11px;color:var(--text-muted);">Size: ${item.size} · Qty: ${item.qty}</p>
+          </div>
+          <span style="color:var(--gold);font-weight:700;font-size:13px;">${fmt.price(item.price * item.qty)}</span>
+        </div>`).join('');
+
+      // Shipping
+      const s = order.shipping || {};
+      document.getElementById('track-shipping').innerHTML = `
+        <p><strong>Delivery Address:</strong> ${[s.address, s.city, s.state, s.postal].filter(Boolean).join(', ')}</p>
+        <p><strong>Method:</strong> ${s.method === 'express' ? 'Express (1-2 days)' : 'Standard (3-7 days)'}</p>
+        <p><strong>Customer:</strong> ${order.customer?.firstName || ''} ${order.customer?.lastName || ''}</p>
+        <p><strong>Email:</strong> ${order.email || '—'}</p>
+        ${order.trackingNumber ? `<p><strong>Tracking #:</strong> <span style="color:var(--gold);">${order.trackingNumber}</span></p>` : ''}
+      `;
+    }
+
+    function capitalize(s) { return s?.charAt(0).toUpperCase() + s?.slice(1) || ''; }
+  </script>
+</body>
+</html>

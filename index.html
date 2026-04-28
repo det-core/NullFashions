@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Null Fashions — Zero Limits | Premium Streetwear</title>
+  <meta name="description" content="Null Fashions. Zero Limits. Premium luxury streetwear for those who refuse to be defined. Shop hoodies, tees, joggers, caps and accessories.">
+  <meta name="keywords" content="null fashions, streetwear, premium, hoodies, tees, luxury fashion">
+  <meta property="og:title" content="Null Fashions — Zero Limits">
+  <meta property="og:description" content="Premium luxury streetwear. Zero Limits.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://nullfashions.darkempiretech.eu.cc">
+  <link rel="canonical" href="https://nullfashions.darkempiretech.eu.cc">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/main.css">
+  <script src="https://js.paystack.co/v1/inline.js" defer></script>
+  <style>
+    /* ── Homepage-specific styles ── */
+    .marquee-track {
+      display: flex; gap: 0; overflow: hidden;
+      border-top: 1px solid var(--border-gold);
+      border-bottom: 1px solid var(--border-gold);
+      background: var(--bg-2);
+      padding: 14px 0;
+    }
+    .marquee-inner {
+      display: flex; gap: 64px; white-space: nowrap;
+      animation: marquee 20s linear infinite;
+    }
+    .marquee-inner span {
+      font-family: 'Cinzel', serif;
+      font-size: 12px; letter-spacing: 0.4em;
+      color: var(--gold); text-transform: uppercase;
+    }
+    .marquee-dot { color: var(--text-dim); }
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    .limited-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+    }
+    @media (max-width: 768px) { .limited-grid { grid-template-columns: 1fr; } }
+
+    .limited-item {
+      position: relative;
+      aspect-ratio: 4/5;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .limited-item img {
+      width: 100%; height: 100%; object-fit: cover;
+      transition: transform 0.6s cubic-bezier(.22,1,.36,1);
+    }
+    .limited-item:hover img { transform: scale(1.05); }
+    .limited-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, transparent 60%);
+      padding: 32px;
+      display: flex; flex-direction: column; justify-content: flex-end;
+    }
+
+    .hero-video-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(212,175,55,0.1);
+      border: 1px solid var(--border-gold);
+      padding: 8px 20px; border-radius: 20px;
+      font-size: 11px; letter-spacing: 0.3em; text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 32px;
+      opacity: 0; animation: fadeUp 1s 0.1s forwards;
+    }
+    .hero-video-badge::before {
+      content: ''; width: 6px; height: 6px;
+      border-radius: 50%; background: var(--gold);
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body>
+  <!-- Components injected by JS -->
+
+  <!-- ═══════════════════════════════════════════════
+       HERO
+  ═══════════════════════════════════════════════ -->
+  <section class="hero" id="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-grid"></div>
+    <div class="hero-content">
+      <div class="hero-video-badge">New Drop — Spring 2025</div>
+      <p class="hero-eyebrow">Dark Empire Technologies Presents</p>
+      <h1 class="hero-title">NULL<br>FASHIONS</h1>
+      <p class="hero-tagline">Zero Limits</p>
+      <div class="hero-cta">
+        <a href="/pages/shop.html" class="btn-gold">Shop Now</a>
+        <a href="/pages/category.html?drop=new" class="btn-outline">New Drop</a>
+      </div>
+    </div>
+    <div class="hero-scroll">Scroll<br>Down</div>
+  </section>
+
+  <!-- ─── Marquee ─── -->
+  <div class="marquee-track">
+    <div class="marquee-inner" id="marquee">
+      <span>Zero Limits</span><span class="marquee-dot">◆</span>
+      <span>Free Shipping Over ₦50,000</span><span class="marquee-dot">◆</span>
+      <span>Premium Streetwear</span><span class="marquee-dot">◆</span>
+      <span>New Drop Available</span><span class="marquee-dot">◆</span>
+      <span>Dark Empire</span><span class="marquee-dot">◆</span>
+      <span>Luxury Redefined</span><span class="marquee-dot">◆</span>
+      <span>Zero Limits</span><span class="marquee-dot">◆</span>
+      <span>Free Shipping Over ₦50,000</span><span class="marquee-dot">◆</span>
+      <span>Premium Streetwear</span><span class="marquee-dot">◆</span>
+      <span>New Drop Available</span><span class="marquee-dot">◆</span>
+      <span>Dark Empire</span><span class="marquee-dot">◆</span>
+      <span>Luxury Redefined</span><span class="marquee-dot">◆</span>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       NEWLY ADDED
+  ═══════════════════════════════════════════════ -->
+  <section id="newly-added">
+    <div class="container">
+      <div class="section-header reveal">
+        <p class="section-eyebrow">Just Dropped</p>
+        <h2 class="section-title">Newly Added</h2>
+        <div class="section-line"></div>
+      </div>
+      <div class="products-grid" id="new-products-grid">
+        <!-- Skeleton injected by JS, then real products -->
+      </div>
+      <div style="text-align:center;margin-top:48px;" class="reveal">
+        <a href="/pages/shop.html?filter=new" class="btn-outline">View All New</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════
+       CATEGORIES
+  ═══════════════════════════════════════════════ -->
+  <section style="background:var(--bg-2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
+    <div class="container">
+      <div class="section-header reveal">
+        <p class="section-eyebrow">Browse</p>
+        <h2 class="section-title">Shop by Category</h2>
+        <div class="section-line"></div>
+      </div>
+      <div class="category-grid" id="categories-grid">
+        <!-- injected by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════
+       BEST SELLERS
+  ═══════════════════════════════════════════════ -->
+  <section>
+    <div class="container">
+      <div class="section-header reveal">
+        <p class="section-eyebrow">Community Favorites</p>
+        <h2 class="section-title">Best Sellers</h2>
+        <div class="section-line"></div>
+      </div>
+      <div class="products-grid" id="bestsellers-grid"></div>
+      <div style="text-align:center;margin-top:48px;" class="reveal">
+        <a href="/pages/shop.html?filter=bestseller" class="btn-gold">Shop Best Sellers</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════
+       FEATURED — FULL WIDTH
+  ═══════════════════════════════════════════════ -->
+  <section style="padding:0;" id="featured-section">
+    <div style="background:linear-gradient(135deg,var(--bg-2),var(--bg));border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:100px 0;">
+      <div class="container">
+        <div class="section-header reveal">
+          <p class="section-eyebrow">Handpicked</p>
+          <h2 class="section-title">Featured Products</h2>
+          <div class="section-line"></div>
+        </div>
+        <div class="products-grid" id="featured-grid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════
+       LIMITED DROPS
+  ═══════════════════════════════════════════════ -->
+  <section>
+    <div class="container">
+      <div class="section-header reveal">
+        <p class="section-eyebrow">Exclusive</p>
+        <h2 class="section-title">Limited Drops</h2>
+        <div class="section-line"></div>
+      </div>
+      <div class="limited-grid reveal" id="limited-grid">
+        <!-- injected -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════
+       NEWSLETTER
+  ═══════════════════════════════════════════════ -->
+  <section class="newsletter-section">
+    <div class="container" style="text-align:center;">
+      <div class="reveal">
+        <p class="section-eyebrow">Stay Connected</p>
+        <h2 class="section-title" style="margin-bottom:12px;">Join the Empire</h2>
+        <p style="color:var(--text-muted);font-size:14px;margin-bottom:36px;">Get early access to drops, exclusive deals, and zero-limits content.</p>
+        <form class="newsletter-form" id="newsletter-form" style="max-width:480px;margin:0 auto;" onsubmit="return false;">
+          <input type="email" id="newsletter-email" class="newsletter-input" placeholder="Enter your email" required>
+          <button type="submit" class="btn-gold newsletter-submit">Join</button>
+        </form>
+        <p style="font-size:11px;color:var(--text-dim);margin-top:12px;">No spam. We respect your privacy.</p>
+      </div>
+    </div>
+  </section>
+
+  <script type="module">
+    import { initComponents } from '/components/inject.js';
+    import { getProducts, getCategories, subscribeNewsletter } from '/js/firebase-services.js';
+    import { Skeleton, Toast, renderStars, fmt } from '/js/utils.js';
+
+    initComponents();
+
+    // ─── Product Card Builder ──────────────────────────────
+    function buildProductCard(p) {
+      const badges = [
+        p.newlyAdded ? `<span class="badge badge-new">New</span>` : '',
+        p.bestSeller ? `<span class="badge badge-hot">Hot</span>` : '',
+        p.limitedDrop ? `<span class="badge badge-limited">Limited</span>` : '',
+        p.oldPrice ? `<span class="badge badge-sale">Sale</span>` : '',
+      ].filter(Boolean).join('');
+
+      return `
+        <div class="product-card" onclick="location.href='/pages/product.html?id=${p.id}'">
+          <div class="product-card-img">
+            <img src="${p.image}" alt="${p.name}" loading="lazy" onerror="this.src='https://via.placeholder.com/400x500/111111/D4AF37?text=NF'">
+            <div class="product-badges">${badges}</div>
+            <button class="wishlist-btn" data-id="${p.id}" onclick="event.stopPropagation();toggleWish(this,'${p.id}')">♡</button>
+            <div class="product-card-overlay">
+              <button class="btn-gold btn-sm" onclick="event.stopPropagation();quickAdd('${p.id}')">Quick Add</button>
+            </div>
+          </div>
+          <div class="product-card-body">
+            <p class="product-category">${p.category || 'Apparel'}</p>
+            <p class="product-name">${p.name}</p>
+            <div class="product-prices">
+              <span class="product-price">${fmt.price(p.price)}</span>
+              ${p.oldPrice ? `<span class="product-old-price">${fmt.price(p.oldPrice)}</span>` : ''}
+            </div>
+            ${p.rating ? `<div class="product-rating">${renderStars(p.rating)} <span style="font-size:11px;color:var(--text-muted)">(${p.reviewCount || 0})</span></div>` : ''}
+          </div>
+        </div>`;
+    }
+
+    // ─── Load Products ─────────────────────────────────────
+    async function loadSection(gridId, filters, count = 4) {
+      const grid = document.getElementById(gridId);
+      if (!grid) return;
+      Skeleton.show(grid, count);
+      try {
+        const products = await getProducts({ ...filters, limitCount: count });
+        if (!products.length) {
+          grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="empty-state-icon">◆</div><h3>No Products Yet</h3><p>Check back soon for new drops.</p></div>`;
+          return;
+        }
+        grid.innerHTML = products.map(buildProductCard).join('');
+        // Stagger animation
+        grid.querySelectorAll('.product-card').forEach((card, i) => {
+          card.style.opacity = '0';
+          card.style.transform = 'translateY(30px)';
+          card.style.transition = `opacity 0.5s ${i * 0.1}s, transform 0.5s ${i * 0.1}s`;
+          requestAnimationFrame(() => requestAnimationFrame(() => {
+            card.style.opacity = '1';
+            card.style.transform = 'translateY(0)';
+          }));
+        });
+      } catch (e) {
+        console.error(e);
+        grid.innerHTML = `<p style="color:var(--text-muted);grid-column:1/-1;text-align:center;">Failed to load products.</p>`;
+      }
+    }
+
+    // ─── Load Categories ────────────────────────────────────
+    async function loadCategories() {
+      const grid = document.getElementById('categories-grid');
+      if (!grid) return;
+      grid.innerHTML = Array(5).fill(`<div class="skeleton skeleton-img" style="border-radius:4px;aspect-ratio:3/4;"></div>`).join('');
+      try {
+        const cats = await getCategories();
+        if (!cats.length) {
+          // Default categories if none in DB
+          const defaults = [
+            { id: 'hoodies', name: 'Hoodies', slug: 'hoodies', image: 'https://images.unsplash.com/photo-1556821840-3a63f15732ce?w=400&q=80', count: 0 },
+            { id: 'tees', name: 'Tees', slug: 'tees', image: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=400&q=80', count: 0 },
+            { id: 'joggers', name: 'Joggers', slug: 'joggers', image: 'https://images.unsplash.com/photo-1552902865-b72c031ac5ea?w=400&q=80', count: 0 },
+            { id: 'caps', name: 'Caps', slug: 'caps', image: 'https://images.unsplash.com/photo-1588850561407-ed78c282e89b?w=400&q=80', count: 0 },
+            { id: 'accessories', name: 'Accessories', slug: 'accessories', image: 'https://images.unsplash.com/photo-1576053139778-7e32f2ae3cfa?w=400&q=80', count: 0 },
+          ];
+          grid.innerHTML = defaults.map(c => `
+            <a href="/pages/category.html?cat=${c.slug}" class="category-card reveal">
+              <img src="${c.image}" alt="${c.name}" loading="lazy">
+              <div class="category-card-overlay">
+                <p class="category-card-name">${c.name}</p>
+                <p class="category-card-count">${c.count} Items</p>
+              </div>
+            </a>`).join('');
+          return;
+        }
+        grid.innerHTML = cats.map(c => `
+          <a href="/pages/category.html?cat=${c.slug || c.id}" class="category-card reveal">
+            <img src="${c.image || 'https://via.placeholder.com/300x400/111111/D4AF37?text=' + c.name}" alt="${c.name}" loading="lazy">
+            <div class="category-card-overlay">
+              <p class="category-card-name">${c.name}</p>
+              <p class="category-card-count">${c.count || 0} Items</p>
+            </div>
+          </a>`).join('');
+      } catch (e) { console.error(e); }
+    }
+
+    // ─── Load Limited Drops ─────────────────────────────────
+    async function loadLimited() {
+      const grid = document.getElementById('limited-grid');
+      if (!grid) return;
+      try {
+        const products = await getProducts({ limitedDrop: true, limitCount: 3 });
+        if (!products.length) {
+          grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><div class="empty-state-icon">◆</div><h3>Coming Soon</h3><p>Limited drops announced soon.</p></div>`;
+          return;
+        }
+        grid.innerHTML = products.map(p => `
+          <a href="/pages/product.html?id=${p.id}" class="limited-item">
+            <img src="${p.image}" alt="${p.name}" loading="lazy" onerror="this.src='https://via.placeholder.com/600x750/0f0f0f/D4AF37?text=NF'">
+            <div class="limited-overlay">
+              <span class="badge badge-limited" style="width:fit-content;margin-bottom:10px;">Limited Drop</span>
+              <h3 style="font-family:'Cinzel',serif;font-size:20px;color:#fff;margin-bottom:6px;">${p.name}</h3>
+              <p style="color:var(--gold);font-weight:700;">${fmt.price(p.price)}</p>
+              ${p.stock <= 10 ? `<p style="font-size:11px;color:#f97316;margin-top:6px;">Only ${p.stock} left</p>` : ''}
+            </div>
+          </a>`).join('');
+      } catch (e) { console.error(e); }
+    }
+
+    // ─── Wishlist Toggle ────────────────────────────────────
+    window.toggleWish = async (btn, productId) => {
+      const { getCurrentUser, toggleWishlist } = await import('/js/firebase-services.js');
+      const user = getCurrentUser();
+      if (!user) { Toast.show('Sign in to save to wishlist', 'info'); location.href = '/pages/login.html'; return; }
+      btn.innerHTML = '♥';
+      btn.classList.add('active');
+      try {
+        const added = await toggleWishlist(user.uid, productId);
+        btn.innerHTML = added ? '♥' : '♡';
+        btn.classList.toggle('active', added);
+        Toast.show(added ? 'Added to wishlist!' : 'Removed from wishlist', added ? 'success' : 'info');
+      } catch { btn.innerHTML = '♡'; btn.classList.remove('active'); }
+    };
+
+    // ─── Quick Add ──────────────────────────────────────────
+    window.quickAdd = async (productId) => {
+      try {
+        const { getProduct } = await import('/js/firebase-services.js');
+        const { Cart } = await import('/js/utils.js');
+        const product = await getProduct(productId);
+        if (!product) return;
+        const sizes = product.sizes || ['M'];
+        Cart.add(product, sizes[0]);
+      } catch (e) { console.error(e); }
+    };
+
+    // ─── Newsletter ─────────────────────────────────────────
+    document.getElementById('newsletter-form')?.addEventListener('submit', async (e) => {
+      const email = document.getElementById('newsletter-email').value.trim();
+      if (!email) return;
+      try {
+        await subscribeNewsletter(email);
+        Toast.show('You\'re in! Welcome to the empire.', 'success');
+        document.getElementById('newsletter-email').value = '';
+      } catch { Toast.show('Failed. Try again.', 'error'); }
+    });
+
+    // ─── Init all ───────────────────────────────────────────
+    loadSection('new-products-grid', { newlyAdded: true }, 4);
+    loadSection('bestsellers-grid', { bestSeller: true }, 4);
+    loadSection('featured-grid', { featured: true }, 8);
+    loadCategories();
+    loadLimited();
+  </script>
+</body>
+</html>

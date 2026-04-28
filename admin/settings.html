@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings — Null Fashions Admin</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/main.css">
+  <style>
+    .settings-grid { display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+    @media (max-width:900px) { .settings-grid { grid-template-columns:1fr; } }
+    .banner-preview { width:100%;max-height:160px;object-fit:cover;border-radius:4px;border:1px solid var(--border);margin-top:8px; }
+  </style>
+</head>
+<body>
+<div class="admin-layout">
+  <aside class="admin-sidebar" id="admin-sidebar"></aside>
+  <main class="admin-main">
+    <div class="admin-topbar" id="admin-topbar"></div>
+    <div class="admin-content">
+
+      <div class="settings-grid">
+
+        <!-- Brand -->
+        <div class="admin-card">
+          <div class="admin-card-header"><h3 class="admin-card-title">Brand & Contact</h3></div>
+          <div class="admin-card-body">
+            <div class="form-group">
+              <label class="form-label">Site Name</label>
+              <input type="text" id="s-sitename" class="form-input" value="Null Fashions">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Tagline</label>
+              <input type="text" id="s-tagline" class="form-input" value="Zero Limits">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Logo URL</label>
+              <input type="url" id="s-logo" class="form-input" placeholder="https://…/logo.png">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Contact Email</label>
+              <input type="email" id="s-email" class="form-input" placeholder="support@nullfashions.com">
+            </div>
+            <div class="form-group">
+              <label class="form-label">WhatsApp Number <span style="font-weight:400;color:var(--text-dim)">(include country code)</span></label>
+              <input type="text" id="s-whatsapp" class="form-input" placeholder="2348000000000">
+            </div>
+            <button class="btn-gold" id="save-brand-btn">Save Brand Settings</button>
+          </div>
+        </div>
+
+        <!-- Shipping -->
+        <div class="admin-card">
+          <div class="admin-card-header"><h3 class="admin-card-title">Shipping</h3></div>
+          <div class="admin-card-body">
+            <div class="form-group">
+              <label class="form-label">Standard Shipping Fee (₦)</label>
+              <input type="number" id="s-ship-standard" class="form-input" value="2500">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Express Shipping Fee (₦)</label>
+              <input type="number" id="s-ship-express" class="form-input" value="5000">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Free Shipping Threshold (₦)</label>
+              <input type="number" id="s-ship-free" class="form-input" value="50000">
+              <p class="form-hint">Orders above this amount get free standard shipping</p>
+            </div>
+            <button class="btn-gold" id="save-shipping-btn">Save Shipping</button>
+          </div>
+        </div>
+
+        <!-- Social Links -->
+        <div class="admin-card">
+          <div class="admin-card-header"><h3 class="admin-card-title">Social Links</h3></div>
+          <div class="admin-card-body">
+            <div class="form-group">
+              <label class="form-label">Instagram URL</label>
+              <input type="url" id="s-instagram" class="form-input" placeholder="https://instagram.com/nullfashions">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Twitter/X URL</label>
+              <input type="url" id="s-twitter" class="form-input" placeholder="https://x.com/nullfashions">
+            </div>
+            <div class="form-group">
+              <label class="form-label">TikTok URL</label>
+              <input type="url" id="s-tiktok" class="form-input" placeholder="https://tiktok.com/@nullfashions">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Facebook URL</label>
+              <input type="url" id="s-facebook" class="form-input" placeholder="https://facebook.com/nullfashions">
+            </div>
+            <button class="btn-gold" id="save-social-btn">Save Social Links</button>
+          </div>
+        </div>
+
+        <!-- Homepage Banners -->
+        <div class="admin-card">
+          <div class="admin-card-header"><h3 class="admin-card-title">Homepage Banners</h3></div>
+          <div class="admin-card-body">
+            <p style="font-size:13px;color:var(--text-muted);margin-bottom:16px;">Add image URLs for hero banner rotation. One URL per line.</p>
+            <div class="form-group">
+              <label class="form-label">Banner Image URLs</label>
+              <textarea id="s-banners" class="form-textarea" placeholder="https://images.unsplash.com/photo-1...&#10;https://images.unsplash.com/photo-2..." style="min-height:120px;"></textarea>
+            </div>
+            <div id="banner-previews" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;"></div>
+            <div class="form-group" style="margin-top:16px;">
+              <label class="form-label">Hero Title Override</label>
+              <input type="text" id="s-hero-title" class="form-input" placeholder="NULL FASHIONS">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Hero Subtitle Override</label>
+              <input type="text" id="s-hero-sub" class="form-input" placeholder="Zero Limits">
+            </div>
+            <button class="btn-gold" id="save-banners-btn">Save Banners</button>
+          </div>
+        </div>
+
+        <!-- Announcement -->
+        <div class="admin-card" style="grid-column:1/-1;">
+          <div class="admin-card-header"><h3 class="admin-card-title">Announcement Bar</h3></div>
+          <div class="admin-card-body" style="display:grid;grid-template-columns:1fr auto;gap:16px;align-items:end;">
+            <div class="form-group" style="margin:0;">
+              <label class="form-label">Announcement Text</label>
+              <input type="text" id="s-announcement" class="form-input" placeholder="🔥 New Drop This Friday! Free shipping on orders ₦50,000+">
+            </div>
+            <div style="display:flex;gap:12px;align-items:center;">
+              <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;white-space:nowrap;">
+                <input type="checkbox" id="s-announcement-active" style="accent-color:var(--gold);">
+                Show bar
+              </label>
+              <button class="btn-gold btn-sm" id="save-announce-btn">Save</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<script type="module">
+  import { initAdminLayout } from './admin-layout.js';
+  import { getSettings, updateSettings } from '../js/firebase-services.js';
+  import { Toast } from '../js/utils.js';
+
+  initAdminLayout('Site Settings');
+
+  // Load existing settings
+  async function loadSettings() {
+    try {
+      const s = await getSettings();
+      if (!s) return;
+      if (s.siteName) document.getElementById('s-sitename').value = s.siteName;
+      if (s.tagline) document.getElementById('s-tagline').value = s.tagline;
+      if (s.logo) document.getElementById('s-logo').value = s.logo;
+      if (s.contactEmail) document.getElementById('s-email').value = s.contactEmail;
+      if (s.whatsapp) document.getElementById('s-whatsapp').value = s.whatsapp;
+      if (s.shippingStandard) document.getElementById('s-ship-standard').value = s.shippingStandard;
+      if (s.shippingExpress) document.getElementById('s-ship-express').value = s.shippingExpress;
+      if (s.freeShippingThreshold) document.getElementById('s-ship-free').value = s.freeShippingThreshold;
+      if (s.instagram) document.getElementById('s-instagram').value = s.instagram;
+      if (s.twitter) document.getElementById('s-twitter').value = s.twitter;
+      if (s.tiktok) document.getElementById('s-tiktok').value = s.tiktok;
+      if (s.facebook) document.getElementById('s-facebook').value = s.facebook;
+      if (s.banners) document.getElementById('s-banners').value = s.banners.join('\n');
+      if (s.heroTitle) document.getElementById('s-hero-title').value = s.heroTitle;
+      if (s.heroSub) document.getElementById('s-hero-sub').value = s.heroSub;
+      if (s.announcement) document.getElementById('s-announcement').value = s.announcement;
+      document.getElementById('s-announcement-active').checked = !!s.announcementActive;
+      updateBannerPreviews();
+    } catch(e) { console.error(e); }
+  }
+
+  function updateBannerPreviews() {
+    const urls = document.getElementById('s-banners').value.split('\n').filter(u => u.trim());
+    const container = document.getElementById('banner-previews');
+    container.innerHTML = urls.slice(0, 4).map(url =>
+      `<img src="${url.trim()}" style="width:80px;height:48px;object-fit:cover;border-radius:3px;border:1px solid var(--border);" onerror="this.style.display='none'">`
+    ).join('');
+  }
+
+  document.getElementById('s-banners').addEventListener('input', updateBannerPreviews);
+
+  async function saveSection(data, btnId) {
+    const btn = document.getElementById(btnId);
+    btn.textContent = 'Saving…'; btn.disabled = true;
+    try {
+      await updateSettings(data);
+      Toast.show('Settings saved!', 'success');
+    } catch { Toast.show('Save failed', 'error'); }
+    btn.textContent = btn.textContent.replace('Saving…', btn.dataset.label || 'Save');
+    btn.disabled = false;
+  }
+
+  // Store original labels
+  document.querySelectorAll('[id$="-btn"]').forEach(btn => btn.dataset.label = btn.textContent);
+
+  document.getElementById('save-brand-btn').addEventListener('click', () => {
+    saveSection({
+      siteName: document.getElementById('s-sitename').value.trim(),
+      tagline: document.getElementById('s-tagline').value.trim(),
+      logo: document.getElementById('s-logo').value.trim(),
+      contactEmail: document.getElementById('s-email').value.trim(),
+      whatsapp: document.getElementById('s-whatsapp').value.trim(),
+    }, 'save-brand-btn');
+  });
+
+  document.getElementById('save-shipping-btn').addEventListener('click', () => {
+    saveSection({
+      shippingStandard: parseInt(document.getElementById('s-ship-standard').value) || 2500,
+      shippingExpress: parseInt(document.getElementById('s-ship-express').value) || 5000,
+      freeShippingThreshold: parseInt(document.getElementById('s-ship-free').value) || 50000,
+    }, 'save-shipping-btn');
+  });
+
+  document.getElementById('save-social-btn').addEventListener('click', () => {
+    saveSection({
+      instagram: document.getElementById('s-instagram').value.trim(),
+      twitter: document.getElementById('s-twitter').value.trim(),
+      tiktok: document.getElementById('s-tiktok').value.trim(),
+      facebook: document.getElementById('s-facebook').value.trim(),
+    }, 'save-social-btn');
+  });
+
+  document.getElementById('save-banners-btn').addEventListener('click', () => {
+    const banners = document.getElementById('s-banners').value.split('\n').map(u => u.trim()).filter(Boolean);
+    saveSection({
+      banners,
+      heroTitle: document.getElementById('s-hero-title').value.trim(),
+      heroSub: document.getElementById('s-hero-sub').value.trim(),
+    }, 'save-banners-btn');
+  });
+
+  document.getElementById('save-announce-btn').addEventListener('click', () => {
+    saveSection({
+      announcement: document.getElementById('s-announcement').value.trim(),
+      announcementActive: document.getElementById('s-announcement-active').checked,
+    }, 'save-announce-btn');
+  });
+
+  loadSettings();
+</script>
+</body>
+</html>
